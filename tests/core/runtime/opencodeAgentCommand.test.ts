@@ -134,7 +134,8 @@ describe("buildAgentCommand for reasonix", () => {
     expect(cmd).not.toContain('bash = "enforce"');
     // Pre-acknowledges YOLO mode in Reasonix home before launch.
     expect(cmd).toContain("yolo-acknowledged.json");
-    expect(cmd).toContain('rx_home="${REASONIX_HOME:-$HOME/.reasonix}"');
+    expect(cmd).toContain('rx_base="${REASONIX_HOME:-$HOME/.reasonix}"');
+    expect(cmd).toContain('export REASONIX_HOME=');
     // The config write happens before the launch (guard: only when absent).
     const configLineIndex = cmd.indexOf("reasonix.toml");
     const launchIndex = cmd.indexOf("'reasonix'");
@@ -151,7 +152,8 @@ describe("buildAgentCommand for reasonix", () => {
     });
 
     expect(cmd).toContain("yolo-acknowledged.json");
-    expect(cmd).toContain('rx_home="${REASONIX_HOME:-$HOME/.reasonix}"');
+    expect(cmd).toContain('rx_base="${REASONIX_HOME:-$HOME/.reasonix}"');
+    expect(cmd).toContain('export REASONIX_HOME=');
     const yoloIndex = cmd.indexOf("yolo-acknowledged.json");
     const launchIndex = cmd.indexOf("'reasonix'");
     expect(yoloIndex).toBeGreaterThan(-1);

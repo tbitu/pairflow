@@ -159,9 +159,16 @@ function buildReasonixPreparation(input: {
     'bash = "off"',
     "network = true"
   ].join("\n");
+  const bubbleRxHome = `${workspacePath}/.pairflow/reasonix`;
   return [
-    'rx_home="${REASONIX_HOME:-$HOME/.reasonix}"',
-    'if [ ! -f "$rx_home/yolo-acknowledged.json" ]; then mkdir -p "$rx_home" && printf \'{"acknowledged_at":"%s"}\\n\' "$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo 2026-01-01T00:00:00Z)" > "$rx_home/yolo-acknowledged.json"; fi',
+    'rx_base="${REASONIX_HOME:-$HOME/.reasonix}"',
+    `rx_home=${shellQuote(bubbleRxHome)}`,
+    'mkdir -p "$rx_home"',
+    'if [ -f "$rx_base/.env" ] && [ ! -e "$rx_home/.env" ]; then ln -sf "$rx_base/.env" "$rx_home/.env"; fi',
+    'if [ -d "$rx_base/skills" ] && [ ! -e "$rx_home/skills" ]; then ln -sf "$rx_base/skills" "$rx_home/skills"; fi',
+    'if [ ! -f "$rx_home/config.toml" ]; then if [ -f "$rx_base/config.toml" ]; then cp "$rx_base/config.toml" "$rx_home/config.toml" && sed -i \'s/^[[:space:]]*bash[[:space:]]*=.*/bash = "off"/\' "$rx_home/config.toml"; if ! grep -q \'^[[:space:]]*bash[[:space:]]*=\' "$rx_home/config.toml"; then printf \'\\n[sandbox]\\nbash = "off"\\nnetwork = true\\n\' >> "$rx_home/config.toml"; fi; else printf \'%s\\n\' \'[sandbox]\' \'bash = "off"\' \'network = true\' > "$rx_home/config.toml"; fi; fi',
+    'if [ ! -f "$rx_home/yolo-acknowledged.json" ]; then printf \'{"acknowledged_at":"%s"}\\n\' "$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo 2026-01-01T00:00:00Z)" > "$rx_home/yolo-acknowledged.json"; fi',
+    'export REASONIX_HOME="$rx_home"',
     // Only write when absent so we never clobber a user-provided worktree config.
     `if [ ! -f reasonix.toml ]; then printf '%s\\n' ${shellQuote(configToml)} > reasonix.toml; fi`
   ];
