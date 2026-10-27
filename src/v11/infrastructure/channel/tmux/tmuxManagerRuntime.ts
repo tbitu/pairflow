@@ -40,6 +40,18 @@ export const terminateBubbleTmuxSession: TerminateBubbleTmuxSessionPort = async 
     );
   }
 
+  if (process.env.TMUX) {
+    const currentSession = await runner(["display-message", "-p", "#{session_name}"], {
+      allowFailure: true
+    });
+    if (currentSession.exitCode === 0 && currentSession.stdout.trim() === sessionName) {
+      return {
+        sessionName,
+        existed: true
+      };
+    }
+  }
+
   const result = await runner(["kill-session", "-t", sessionName], {
     allowFailure: true
   });
