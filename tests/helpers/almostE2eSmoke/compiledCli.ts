@@ -480,7 +480,7 @@ const args = process.argv.slice(2);
 const logPath = process.env.PAIRFLOW_SMOKE_SIDE_EFFECT_LOG;
 if (logPath) {
   appendFileSync(logPath, JSON.stringify({
-    tool: "opencode",
+    tool: "dsh",
     args,
     cwd: process.cwd()
   }) + "\\n");
@@ -514,7 +514,7 @@ export async function installCompiledCliShimEnvironment(
   ].join("\n"), "utf8");
   const tmuxShimPath = join(shimDir, "tmux");
   const openShimPath = join(shimDir, "pairflow-smoke-open");
-  const opencodeShimPath = join(shimDir, "opencode");
+  const opencodeShimPath = join(shimDir, "dsh");
   await writeFile(tmuxShimPath, buildTmuxShimScript(), "utf8");
   await writeFile(openShimPath, buildOpenShimScript(), "utf8");
   await writeFile(opencodeShimPath, buildOpencodeShimScript(), "utf8");

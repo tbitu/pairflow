@@ -2,18 +2,16 @@
 
 This directory contains the Dockerfile, runtime scripts, and image build pipeline for **`ghcr.io/tbitu/pairflow-devcontainer:latest`**.
 
-This repository builds and publishes the devcontainer image so that other software projects (Python, Go, Node.js, Rust, etc.) can easily run Pairflow and coding agents (`opencode-ai`, `reasonix`) in a containerized environment with zero setup.
+This repository builds and publishes the devcontainer image so that other software projects (Python, Go, Node.js, Rust, etc.) can easily run Pairflow and DeepSeek Harness (`@deepseek-ai/dsh`, CLI `dsh`) in a containerized environment with zero setup.
 
 ## Key Architecture
 
-- **Prebuilt Multi-Arch Image via GHCR**: Built on `mcr.microsoft.com/devcontainers/base:ubuntu-24.04` with `build-essential`, Python 3, Node.js 22, pinned `pnpm@10.8.1`, global TypeScript/tsx compiler tooling, clipboard utilities (`wl-clipboard`, `xclip`), Antigravity CLI (`agy`), and coding agents (`opencode-ai`, `reasonix` configured with `default_model = "deepseek-flash"`).
+- **Prebuilt Multi-Arch Image via GHCR**: Built on `mcr.microsoft.com/devcontainers/base:ubuntu-24.04` with `build-essential`, Python 3, Node.js 22, pinned `pnpm@10.8.1`, global TypeScript/tsx compiler tooling, clipboard utilities (`wl-clipboard`, `xclip`), Antigravity CLI (`agy`), and DeepSeek Harness (`@deepseek-ai/dsh`, supporting both `deepseek-flash` and local `lmstudio/*` models).
 - **`tcpproxy` Background Service**: Listens inside the container on `127.0.0.1:1235`. It transparently proxies OpenAI requests to your host's inference engine (`Ollama`, `LM Studio`, `vLLM`), maps Pairflow virtual model roles (`pairflow-implementer`, `pairflow-reviewer`, `pairflow-meta-reviewer`), and injects role-specific sampling hyperparameters.
 - **Pre-baked Pairflow & Agent Skills**: The Pairflow CLI is compiled and packaged directly from this repository during image build, pre-installing `@pairflow/cli` and all agent skills (`UsePairflow`, `CreatePairflowSpec`, `ExecutePairflowPlan`) into global agent roots.
 - **State & Credential Persistence**:
   - `../.pairflow-worktrees`: Bind-mounts the host sibling `.pairflow-worktrees` directory so bubble worktrees reside directly on the host filesystem alongside your project repository (matching the exact non-containerized directory layout).
-  - `pairflow-reasonix-state`: Persists `~/.reasonix/.env` (API keys), provider config, and history.
-  - `pairflow-opencode-state`: Persists Opencode settings and plugins at `~/.config/opencode`.
-  - `pairflow-opencode-home`: Persists `~/.opencode` (installed skills and symlinks).
+  - `pairflow-dsh-state`: Persists `~/.dsh` (skills, `.env` API keys, sessions, and agent state).
   - `pairflow-antigravity-state`: Persists Antigravity CLI credentials and configuration at `~/.gemini`.
   - `pairflow-npm-cache`: Caches package downloads so runtime startup is fast.
   - `pairflow-pnpm-store`: Persists pnpm content-addressable store across container runs.

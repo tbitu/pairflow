@@ -25,9 +25,9 @@ const baseConfig: BubbleConfig = {
   commit_requires_approval: true,
   attach_launcher: "auto",
   agents: {
-    implementer: "opencode",
-    reviewer: "opencode",
-    meta_reviewer: "opencode"
+    implementer: "dsh",
+    reviewer: "dsh",
+    meta_reviewer: "dsh"
   },
   commands: {
     test: "pnpm test",
@@ -122,7 +122,7 @@ describe("refreshReviewerContext", () => {
         ...baseConfig,
         agents: {
           ...baseConfig.agents,
-          reviewer: "opencode"
+          reviewer: "dsh"
         },
         role_mcp: {
           implementer: "disabled",
@@ -184,7 +184,7 @@ describe("refreshReviewerContext", () => {
         ...baseConfig,
         agents: {
           ...baseConfig.agents,
-          reviewer: "opencode"
+          reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
@@ -242,7 +242,7 @@ describe("refreshReviewerContext", () => {
         ...baseConfig,
         agents: {
           ...baseConfig.agents,
-          reviewer: "opencode"
+          reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
@@ -298,7 +298,7 @@ describe("refreshReviewerContext", () => {
         ...baseConfig,
         agents: {
           ...baseConfig.agents,
-          reviewer: "opencode"
+          reviewer: "dsh"
         },
         role_mcp: {
           implementer: "disabled",
@@ -345,7 +345,7 @@ describe("refreshReviewerContext", () => {
         ...baseConfig,
         agents: {
           ...baseConfig.agents,
-          reviewer: "opencode"
+          reviewer: "dsh"
         },
         role_mcp: {
           implementer: "disabled",
@@ -567,7 +567,7 @@ describe("refreshReviewerContext", () => {
       calls.push(args);
       if (args[0] === "capture-pane") {
         return Promise.resolve({
-          stdout: "reasonix TUI\n> ",
+          stdout: "dsh TUI\n❯ ",
           stderr: "",
           exitCode: 0
         });
@@ -585,7 +585,7 @@ describe("refreshReviewerContext", () => {
         ...baseConfig,
         agents: {
           ...baseConfig.agents,
-          reviewer: "reasonix"
+          reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
@@ -608,9 +608,9 @@ describe("refreshReviewerContext", () => {
     const reviewerCommand = calls[0]?.[6];
     expect(typeof reviewerCommand).toBe("string");
     const script = extractBashLcScript(reviewerCommand as string);
-    expect(script).toContain("'reasonix' 'code'");
+    expect(script).toContain("'.pairflow/dsh/pane-driver.mjs'");
 
-    // reasonix uses file-based role instructions, so no startup prompt is pasted via tmux
+    // dsh uses cli_arg role instructions, so no startup prompt is pasted via tmux when none is explicitly provided
     const sendKeysCalls = calls.filter((call) => call[0] === "send-keys");
     expect(sendKeysCalls).toHaveLength(0);
   });

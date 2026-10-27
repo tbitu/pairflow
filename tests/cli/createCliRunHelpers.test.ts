@@ -78,21 +78,21 @@ describe("create CLI run helpers", () => {
         base: "main",
         reviewArtifactType: "code",
         task: "Model options",
-        implementer: "opencode",
+        implementer: "dsh",
         implementerModel: "impl-model",
-        reviewer: "opencode",
+        reviewer: "dsh",
         reviewerModel: "rev-model",
-        metaReviewer: "opencode",
+        metaReviewer: "dsh",
         metaReviewerModel: "meta-model"
       },
       "/tmp"
     );
 
-    expect(built.input.implementer).toBe("opencode");
+    expect(built.input.implementer).toBe("dsh");
     expect(built.input.implementerModel).toBe("impl-model");
-    expect(built.input.reviewer).toBe("opencode");
+    expect(built.input.reviewer).toBe("dsh");
     expect(built.input.reviewerModel).toBe("rev-model");
-    expect(built.input.metaReviewer).toBe("opencode");
+    expect(built.input.metaReviewer).toBe("dsh");
     expect(built.input.metaReviewerModel).toBe("meta-model");
   });
 });

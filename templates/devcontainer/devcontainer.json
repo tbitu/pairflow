@@ -10,9 +10,7 @@
   ],
   "mounts": [
     "source=${localWorkspaceFolder}/../.pairflow-worktrees,target=/workspaces/.pairflow-worktrees,type=bind,consistency=cached",
-    "source=pairflow-reasonix-state,target=/home/vscode/.reasonix,type=volume",
-    "source=pairflow-opencode-state,target=/home/vscode/.config/opencode,type=volume",
-    "source=pairflow-opencode-home,target=/home/vscode/.opencode,type=volume",
+    "source=pairflow-dsh-state,target=/home/vscode/.dsh,type=volume",
     "source=pairflow-npm-cache,target=/home/vscode/.npm,type=volume",
     "source=pairflow-pnpm-store,target=/home/vscode/.local/share/pnpm,type=volume",
     "source=pairflow-antigravity-state,target=/home/vscode/.gemini,type=volume"

@@ -65,9 +65,9 @@ const baseConfig: BubbleConfig = {
   commit_requires_approval: true,
   attach_launcher: "auto",
   agents: {
-    implementer: "opencode",
-    reviewer: "opencode",
-    meta_reviewer: "opencode"
+    implementer: "dsh",
+    reviewer: "dsh",
+    meta_reviewer: "dsh"
   },
   commands: {
     test: "pnpm test",
@@ -86,8 +86,8 @@ function createEnvelope(overrides: Partial<ProtocolEnvelope> = {}): ProtocolEnve
     id: "msg_20260222_101",
     ts: "2026-02-22T12:00:00.000Z",
     bubble_id: "b_delivery_01",
-    sender: "opencode",
-    recipient: "opencode",
+    sender: "dsh",
+    recipient: "dsh",
     type: "PASS",
     round: 1,
     payload: {
@@ -190,14 +190,14 @@ function mockUnmappedMetaReviewerPane(): {
 }
 
 function createSharedAgentConfig(
-  agent: "opencode"    
+  agent: "dsh"    
 ): BubbleConfig {
   return {
     ...baseConfig,
     agents: {
       implementer: agent,
       reviewer: agent,
-      meta_reviewer: "opencode"
+      meta_reviewer: "dsh"
     }
   };
 }
@@ -228,7 +228,7 @@ function resolveLegacyRecipientRoleForTest(input: {
   if (input.envelope.recipient === "meta-reviewer") {
     return "meta_reviewer";
   }
-  if (input.envelope.recipient === "opencode" || input.envelope.recipient === "reasonix") {
+  if (input.envelope.recipient === "dsh" || input.envelope.recipient === "dsh") {
     return resolveUniquelyConfiguredRoleForAgent({
       agents: input.bubbleConfig.agents,
       agent: input.envelope.recipient,
@@ -469,7 +469,7 @@ describe("attemptTmuxDelivery pane-idle gate", () => {
         message,
         sessionName: "pf-b_delivery_01",
         targetPaneIndex: 2,
-        expectedPaneAgent: "opencode",
+        expectedPaneAgent: "dsh",
         deliveryAttempts: 1,
         // Keep the test fast: one busy sample then fail without sleeping past it.
         timing: {
@@ -507,7 +507,7 @@ describe("attemptTmuxDelivery pane-idle gate", () => {
         message,
         sessionName: "pf-b_delivery_01",
         targetPaneIndex: 2,
-        expectedPaneAgent: "opencode",
+        expectedPaneAgent: "dsh",
         deliveryAttempts: 1,
         timing: {
           idleWaitRetryDelayMs: 5
@@ -544,19 +544,19 @@ describe("tmux delivery explicit recipient-role routing", () => {
       createEnvelope({
         id: "msg_20260222_100",
         sender: "orchestrator",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "TASK",
         payload: {
           summary: "Meta-review fallback route."
         },
         refs: ["artifact://meta-review-task.md"]
       }),
-      createSharedAgentConfig("opencode")
+      createSharedAgentConfig("dsh")
     );
 
     expect(resolution).toEqual({
       targetPaneIndex: undefined,
-      recipientRole: "opencode",
+      recipientRole: "dsh",
       deliveryTargetReasonCode: "DELIVERY_TARGET_ROLE_ABSENT"
     });
   });
@@ -579,7 +579,7 @@ describe("tmux delivery explicit recipient-role routing", () => {
       bubbleConfig: baseConfig,
       sessionsPath: "/tmp/sessions.json",
       envelope: createEnvelope({
-        recipient: "opencode",
+        recipient: "dsh",
         payload: {
           summary: "handoff"
         }
@@ -632,7 +632,7 @@ describe("tmux delivery explicit recipient-role routing", () => {
       bubbleConfig: baseConfig,
       sessionsPath: "/tmp/sessions.json",
       envelope: createEnvelope({
-        recipient: "opencode",
+        recipient: "dsh",
         payload: {
           summary: "handoff",
           metadata: {
@@ -701,7 +701,7 @@ describe("emitDeliveryNotificationAck", () => {
       })
     );
     expect(canonicalAck.message).toContain(
-      "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md."
+      "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md."
     );
   });
 
@@ -747,12 +747,12 @@ describe("emitDeliveryNotificationAck", () => {
       };
       const result = await emitDeliveryNotificationAck({
         bubbleId: "b_delivery_01",
-        bubbleConfig: createSharedAgentConfig("opencode"),
+        bubbleConfig: createSharedAgentConfig("dsh"),
         sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
         envelope: createEnvelope({
           id: "msg_20260222_401",
           sender: "orchestrator",
-          recipient: "opencode",
+          recipient: "dsh",
           type: "TASK",
           payload: {
             summary: "Unmapped explicit + unsupported legacy route.",
@@ -823,12 +823,12 @@ describe("emitDeliveryNotificationAck", () => {
 
       const result = await emitDeliveryNotificationAck({
         bubbleId: "b_delivery_01",
-        bubbleConfig: createSharedAgentConfig("opencode"),
+        bubbleConfig: createSharedAgentConfig("dsh"),
         sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
         envelope: createEnvelope({
           id: "msg_20260222_402",
           sender: "orchestrator",
-          recipient: "opencode",
+          recipient: "dsh",
           type: "TASK",
           payload: {
             summary: "Meta-review task should keep explicit recipient-role guidance.",
@@ -877,7 +877,7 @@ describe("emitDeliveryNotificationAck", () => {
       reason_code: "DELIVERY_ACK_REJECTED"
     });
     expect(result.message).toContain(
-      "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md."
+      "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md."
     );
   });
 
@@ -934,14 +934,14 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
-        recipient: "opencode"
+        recipient: "dsh"
       }),
       recipientRole: "reviewer",
       runner,
@@ -992,14 +992,14 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
-        recipient: "opencode"
+        recipient: "dsh"
       }),
       recipientRole: "reviewer",
       runner,
@@ -1067,14 +1067,14 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
-        recipient: "opencode"
+        recipient: "dsh"
       }),
       recipientRole: "reviewer",
       runner,
@@ -1121,13 +1121,13 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "reasonix",
-          reviewer: "reasonix",
-          meta_reviewer: "reasonix"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
-      envelope: createEnvelope({ recipient: "reasonix" }),
+      envelope: createEnvelope({ recipient: "dsh" }),
       recipientRole: "implementer",
       runner,
       readSessionsRegistry: () => Promise.resolve(createRegistry())
@@ -1168,13 +1168,13 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "reasonix",
-          reviewer: "reasonix",
-          meta_reviewer: "reasonix"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
-      envelope: createEnvelope({ recipient: "reasonix" }),
+      envelope: createEnvelope({ recipient: "dsh" }),
       recipientRole: "implementer",
       initialDelayMs: 1500,
       deliveryTiming: {
@@ -1192,8 +1192,8 @@ describe("emitDeliveryNotificationAck", () => {
     expect(
       calls.some((call) => call[0] === "send-keys" && call.includes("/new"))
     ).toBe(false);
-    // startupPasteSettleMs (4000) was applied
-    expect(sleepCalls).toContain(4000);
+    // initialDelayMs (1500) was applied
+    expect(sleepCalls).toContain(1500);
   });
 
   it("clears a live opencode pane with C-u and /new before delivery and never sends /clear", async () => {
@@ -1222,13 +1222,13 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
-      envelope: createEnvelope({ recipient: "opencode" }),
+      envelope: createEnvelope({ recipient: "dsh" }),
       recipientRole: "implementer",
       runner,
       readSessionsRegistry: () => Promise.resolve(createRegistry())
@@ -1271,15 +1271,15 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         type: "HUMAN_REPLY",
-        recipient: "opencode",
+        recipient: "dsh",
         payload: { message: "fix it" }
       }),
       recipientRole: "implementer",
@@ -1318,13 +1318,13 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "opencode",
-          reviewer: "reasonix",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
-      envelope: createEnvelope({ sender: "reasonix", recipient: "opencode" }),
+      envelope: createEnvelope({ sender: "dsh", recipient: "dsh" }),
       recipientRole: "implementer",
       strategy: StartupStrategy.UpfrontCli,
       runner,
@@ -1338,6 +1338,63 @@ describe("emitDeliveryNotificationAck", () => {
     expect(calls.some((call) => call[0] === "send-keys" && call.includes("/new"))).toBe(false);
     expect(calls.some((call) => call[0] === "send-keys" && call.includes("-l"))).toBe(false);
   });
+
+  it("delivers handoff message via send-keys when initialDelayMs and UpfrontCli strategy are both present", async () => {
+    const calls: string[][] = [];
+    const runner: TmuxRunner = (args): Promise<TmuxRunResult> => {
+      calls.push(args);
+      if (args[0] === "capture-pane") {
+        return Promise.resolve({
+          stdout: [
+            "Ask anything...",
+            "tab agents  ctrl+p commands",
+            submittedOpencodeReadyPaneOutput("[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md.")
+          ].join("\n"),
+          stderr: "",
+          exitCode: 0
+        });
+      }
+      if (args[0] === "display-message") {
+        return Promise.resolve({ stdout: "12345", stderr: "", exitCode: 0 });
+      }
+      return Promise.resolve({ stdout: "", stderr: "", exitCode: 0 });
+    };
+
+    const sleepCalls: number[] = [];
+    const result = await emitDeliveryNotificationAck({
+      bubbleId: "b_delivery_01",
+      bubbleConfig: {
+        ...baseConfig,
+        agents: {
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
+        }
+      },
+      sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
+      envelope: createEnvelope({ sender: "dsh", recipient: "dsh" }),
+      recipientRole: "implementer",
+      initialDelayMs: 1500,
+      strategy: StartupStrategy.UpfrontCli,
+      deliveryTiming: {
+        sleepForDelayMs: (ms) => {
+          sleepCalls.push(ms);
+          return Promise.resolve();
+        }
+      },
+      runner,
+      readSessionsRegistry: () => Promise.resolve(createRegistry())
+    });
+
+    expect(result.status).toBe("accepted");
+    // The pane was already refreshed before handoff; ensureLiveSessionOrRespawn did not respawn it again
+    expect(calls.some((call) => call[0] === "respawn-pane")).toBe(false);
+    // Since prompt was not embedded in respawn, it MUST be delivered via send-keys
+    expect(calls.some((call) => call[0] === "send-keys" && call.includes("-l"))).toBe(true);
+    // Fresh pane must not be cleared with /new
+    expect(calls.some((call) => call[0] === "send-keys" && call.includes("/new"))).toBe(false);
+    expect(sleepCalls).toContain(1500);
+  });
 });
 
 describe("tmux delivery T6 runtime observability baseline", () => {
@@ -1348,7 +1405,7 @@ describe("tmux delivery T6 runtime observability baseline", () => {
     const calls: string[][] = [];
     const targetPane = "pf-b_delivery_01:0.2";
     const message =
-      "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md.";
+      "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md.";
     const expectedCapturePaneCall = [
       "capture-pane",
       "-p",
@@ -1448,7 +1505,7 @@ describe("emitDeliveryNotificationAck", () => {
         id: "msg_20260222_102",
         type: "APPROVAL_REQUEST",
         sender: "orchestrator",
-        recipient: "opencode",
+        recipient: "dsh",
         round: 2,
         payload: {
           summary: "Waiting for human decision",
@@ -1471,7 +1528,7 @@ describe("emitDeliveryNotificationAck", () => {
         call[0] === "send-keys" &&
         call[2] === "pf-b_delivery_01:0.1" &&
         call[3] === "-l" &&
-        call[4]?.includes("[pairflow] r2 APPROVAL_REQUEST orchestrator->opencode")
+        call[4]?.includes("[pairflow] r2 APPROVAL_REQUEST orchestrator->dsh")
     );
     expect(messageCall?.[4]).toContain(
       "Meta-reviewer requested human gate decision"
@@ -1500,18 +1557,18 @@ describe("emitDeliveryNotificationAck", () => {
     const result = await emitDeliveryNotificationAck({
       bubbleId: "b_delivery_01",
       bubbleConfig: {
-        ...createSharedAgentConfig("opencode"),
+        ...createSharedAgentConfig("dsh"),
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         id: "msg_20260222_201",
         sender: "orchestrator",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "TASK",
         payload: {
           summary: "Run meta-review now.",
@@ -1571,7 +1628,7 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: {
         ...baseConfig,
         agents: {
-          implementer: "opencode",
+          implementer: "dsh",
           reviewer: "manual",
           meta_reviewer: "manual"
         } as never
@@ -1579,8 +1636,8 @@ describe("emitDeliveryNotificationAck", () => {
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         id: "msg_20260222_202",
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         payload: {
           summary: "Fallback expected.",
           metadata: {
@@ -1603,12 +1660,12 @@ describe("emitDeliveryNotificationAck", () => {
   it("fail-closes ambiguous shared-agent fallback when delivery_target_role metadata is invalid", async () => {
     const result = await emitDeliveryNotificationAck({
       bubbleId: "b_delivery_01",
-      bubbleConfig: createSharedAgentConfig("opencode"),
+      bubbleConfig: createSharedAgentConfig("dsh"),
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         id: "msg_20260222_202_shared",
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         payload: {
           summary: "Ambiguous fallback must fail closed.",
           metadata: {
@@ -1650,12 +1707,12 @@ describe("emitDeliveryNotificationAck", () => {
 
       const result = await emitDeliveryNotificationAck({
         bubbleId: "b_delivery_01",
-        bubbleConfig: createSharedAgentConfig("opencode"),
+        bubbleConfig: createSharedAgentConfig("dsh"),
         sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
         envelope: createEnvelope({
           id: "msg_20260222_203",
           sender: "orchestrator",
-          recipient: "opencode",
+          recipient: "dsh",
           type: "TASK",
           payload: {
             summary: "Meta-review dispatch fallback expected.",
@@ -1691,7 +1748,7 @@ describe("emitDeliveryNotificationAck", () => {
         bubbleConfig: baseConfig,
         sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
         envelope: createEnvelope({
-          recipient: "opencode",
+          recipient: "dsh",
           payload: {
             summary: "Explicit meta-review route must fail closed."
           }
@@ -1734,12 +1791,12 @@ describe("emitDeliveryNotificationAck", () => {
 
     const result = await emitDeliveryNotificationAck({
       bubbleId: "b_delivery_01",
-      bubbleConfig: createSharedAgentConfig("opencode"),
+      bubbleConfig: createSharedAgentConfig("dsh"),
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         id: "msg_20260222_204",
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         payload: {
           summary: "Route to reviewer pane.",
           metadata: {
@@ -1779,12 +1836,12 @@ describe("emitDeliveryNotificationAck", () => {
 
     const result = await emitDeliveryNotificationAck({
       bubbleId: "b_delivery_01",
-      bubbleConfig: createSharedAgentConfig("opencode"),
+      bubbleConfig: createSharedAgentConfig("dsh"),
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         id: "msg_20260222_205",
         sender: "human",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "HUMAN_REPLY",
         round: 2,
         payload: {
@@ -1839,7 +1896,7 @@ describe("emitDeliveryNotificationAck", () => {
         reviewer_context_mode: "fresh",
         agents: {
           ...baseConfig.agents,
-          reviewer: "opencode"
+          reviewer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
@@ -1868,7 +1925,7 @@ describe("emitDeliveryNotificationAck", () => {
       "pf-b_delivery_01:0.2",
       "-l",
       expect.stringContaining(
-        "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md."
+        "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md."
       )
     ]);
     const sendKeysCalls = calls.filter(
@@ -1972,7 +2029,7 @@ describe("emitDeliveryNotificationAck", () => {
         call[0] === "send-keys" &&
         call[2] === "pf-b_delivery_01:0.2" &&
         call[3] === "-l" &&
-        call[4]?.includes("[pairflow] r1 PASS opencode->opencode")
+        call[4]?.includes("[pairflow] r1 PASS dsh->dsh")
     );
     expect(messageCall?.[4]).toContain(
       "Action: Implementer handoff received. Run a fresh review now"
@@ -2005,8 +2062,8 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: baseConfig,
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         type: "PASS",
         payload: {
           summary: "Please apply reviewer fixes."
@@ -2796,7 +2853,7 @@ describe("emitDeliveryNotificationAck", () => {
       bubbleConfig: baseConfig,
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
-        sender: "opencode",
+        sender: "dsh",
         recipient: "human",
         type: "HUMAN_QUESTION"
       }),
@@ -2840,12 +2897,12 @@ describe("emitDeliveryNotificationAck", () => {
 
     const result = await emitDeliveryNotificationAck({
       bubbleId: "b_delivery_01",
-      bubbleConfig: createSharedAgentConfig("opencode"),
+      bubbleConfig: createSharedAgentConfig("dsh"),
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         id: "msg_20260222_206",
         sender: "orchestrator",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "APPROVAL_REQUEST",
         round: 2,
         payload: {
@@ -2892,7 +2949,7 @@ describe("emitDeliveryNotificationAck", () => {
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         sender: "orchestrator",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "APPROVAL_REQUEST"
       }),
       recipientRole: "implementer",
@@ -2955,7 +3012,7 @@ describe("emitDeliveryNotificationAck", () => {
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         sender: "human",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "APPROVAL_DECISION",
         round: 2,
         payload: {
@@ -2976,7 +3033,7 @@ describe("emitDeliveryNotificationAck", () => {
         call[0] === "send-keys" &&
         call[2] === "pf-b_delivery_01:0.1" &&
         call[3] === "-l" &&
-        call[4]?.includes("APPROVAL_DECISION human->opencode")
+        call[4]?.includes("APPROVAL_DECISION human->dsh")
     );
     expect(approvalCall?.[4]).toContain("Rework received.");
     expect(approvalCall?.[4]).not.toContain("Human requested rework.");
@@ -3016,7 +3073,7 @@ describe("emitDeliveryNotificationAck", () => {
       envelope: createEnvelope({
         id: "msg_20260222_103",
         sender: "orchestrator",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "APPROVAL_DECISION",
         round: 2,
         payload: {
@@ -3039,7 +3096,7 @@ describe("emitDeliveryNotificationAck", () => {
         call[0] === "send-keys" &&
         call[2] === "pf-b_delivery_01:0.1" &&
         call[3] === "-l" &&
-        call[4]?.includes("APPROVAL_DECISION orchestrator->opencode")
+        call[4]?.includes("APPROVAL_DECISION orchestrator->dsh")
     );
     expect(approvalCall?.[4]).toContain("Meta-review auto-rework received.");
     expect(approvalCall?.[4]).not.toContain("Rework received.");
@@ -3072,7 +3129,7 @@ describe("emitDeliveryNotificationAck", () => {
       envelope: createEnvelope({
         id: "msg_20260222_104",
         sender: "orchestrator",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "APPROVAL_DECISION",
         round: 2,
         payload: {
@@ -3094,7 +3151,7 @@ describe("emitDeliveryNotificationAck", () => {
         call[0] === "send-keys" &&
         call[2] === "pf-b_delivery_01:0.1" &&
         call[3] === "-l" &&
-        call[4]?.includes("APPROVAL_DECISION orchestrator->opencode")
+        call[4]?.includes("APPROVAL_DECISION orchestrator->dsh")
     );
     expect(approvalCall?.[4]).toContain("Meta-review auto-rework received.");
     expect(approvalCall?.[4]).not.toContain("Human requested rework.");
@@ -3128,7 +3185,7 @@ describe("emitDeliveryNotificationAck", () => {
           review_artifact_type: "document",
           agents: {
             ...baseConfig.agents,
-            implementer: "opencode"
+            implementer: "dsh"
           }
         },
         sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
@@ -3149,8 +3206,8 @@ describe("emitDeliveryNotificationAck", () => {
 
     const passMessage = await deliverToImplementer(
       createEnvelope({
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         type: "PASS",
         payload: {
           summary: "Fix request from reviewer"
@@ -3190,13 +3247,13 @@ describe("emitDeliveryNotificationAck", () => {
         review_artifact_type: "code",
         agents: {
           ...baseConfig.agents,
-          implementer: "opencode"
+          implementer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         type: "PASS",
         payload: {
           summary: "Please apply reviewer fixes."
@@ -3256,13 +3313,13 @@ describe("emitDeliveryNotificationAck", () => {
         },
         agents: {
           ...baseConfig.agents,
-          implementer: "opencode"
+          implementer: "dsh"
         }
       },
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         type: "PASS",
         payload: {
           summary: "Please apply reviewer fixes."
@@ -3330,7 +3387,7 @@ describe("emitDeliveryNotificationAck", () => {
         call[0] === "send-keys" &&
         call[2] === "pf-b_delivery_01:0.2" &&
         call[3] === "-l" &&
-        call[4]?.includes("[pairflow] r1 PASS opencode->opencode")
+        call[4]?.includes("[pairflow] r1 PASS dsh->dsh")
     );
     expect(messageCall?.[4]).toContain(`ref=${fallbackRef}.`);
     expect(messageCall?.[4]).not.toContain("ref=transcript.ndjson#");
@@ -3373,7 +3430,7 @@ describe("emitDeliveryNotificationAck", () => {
         call[0] === "send-keys" &&
         call[2] === "pf-b_delivery_01:0.2" &&
         call[3] === "-l" &&
-        call[4]?.includes("[pairflow] r1 PASS opencode->opencode")
+        call[4]?.includes("[pairflow] r1 PASS dsh->dsh")
     );
     expect(messageCall?.[4]).toContain("ref=artifact://priority-source.md.");
     expect(messageCall?.[4]).not.toContain("/.pairflow/bubbles/b_delivery_01/transcript.ndjson#");
@@ -3404,7 +3461,7 @@ describe("emitDeliveryNotificationAck", () => {
       sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
       envelope: createEnvelope({
         sender: "orchestrator",
-        recipient: "opencode",
+        recipient: "dsh",
         type: "APPROVAL_REQUEST"
       }),
       recipientRole: "reviewer",
@@ -3551,7 +3608,7 @@ describe("emitDeliveryNotificationAck", () => {
       reason_code: "DELIVERY_ACK_RUNTIME_SESSION_UNAVAILABLE"
     });
     expect(result.message).toContain(
-      "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md."
+      "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md."
     );
     expect(result.message).toContain(
       "Run pairflow commands from the active workspace root."
@@ -3639,12 +3696,12 @@ describe("emitDeliveryNotificationAck", () => {
     try {
       const result = await emitDeliveryNotificationAck({
         bubbleId: "b_delivery_01",
-        bubbleConfig: createSharedAgentConfig("opencode"),
+        bubbleConfig: createSharedAgentConfig("dsh"),
         sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
         envelope: createEnvelope({
           id: "msg_20260222_401",
           sender: "orchestrator",
-          recipient: "opencode",
+          recipient: "dsh",
           type: "TASK",
           payload: {
             summary: "Unmapped explicit + unsupported legacy route.",
@@ -3684,7 +3741,7 @@ describe("emitDeliveryNotificationAck", () => {
       deliveryTargetReasonCode: "DELIVERY_TARGET_REGISTRY_READ_FAILED"
     });
     expect(result.message).toContain(
-      "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md."
+      "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md."
     );
     expect(result.message).toContain(
       "Run pairflow commands from the active workspace root."
@@ -3713,7 +3770,7 @@ describe("emitDeliveryNotificationAck", () => {
       reason_code: "DELIVERY_ACK_REJECTED"
     });
     expect(result.message).toContain(
-      "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md."
+      "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md."
     );
     // Phase 4: opencode reviewer receives minimal messages without workspace guidance
     expect(result.message).not.toContain(
@@ -3786,7 +3843,7 @@ describe("emitDeliveryNotificationAck", () => {
             captureCount >= 7
               ? [
                   "Ask anything...",
-                  "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md.",
+                  "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md.",
                   "",
                   ">"
                 ].join("\n")
@@ -3849,7 +3906,7 @@ describe("emitDeliveryNotificationAck", () => {
         // After retry Enter, marker moves to output area (before prompt).
         return Promise.resolve({
           stdout: [
-            "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md.",
+            "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md.",
             "",
             ">"
           ].join("\n"),
@@ -3908,7 +3965,7 @@ describe("emitDeliveryNotificationAck", () => {
         }
         return Promise.resolve({
           stdout: [
-            "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md.",
+            "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md.",
             "",
             "│ ❯"
           ].join("\n"),
@@ -3989,7 +4046,7 @@ describe("emitDeliveryNotificationAck", () => {
         return Promise.resolve({
           stdout: [
             "Earlier output above the current viewport:",
-            "[pairflow] r1 PASS opencode->opencode msg=msg_20260222_101 ref=artifact://handoff.md.",
+            "[pairflow] r1 PASS dsh->dsh msg=msg_20260222_101 ref=artifact://handoff.md.",
             "",
             "Claude Code is ready.",
             "",
@@ -4340,7 +4397,7 @@ describe("retryStuckAgentInput", () => {
 
     const result = await retryStuckAgentInput({
       bubbleId: "b_delivery_01",
-      bubbleConfig: createSharedAgentConfig("opencode"),
+      bubbleConfig: createSharedAgentConfig("dsh"),
       sessionsPath: "/tmp/sessions.json",
       activeRole: "reviewer",
       runner,
@@ -4380,7 +4437,7 @@ describe("retryStuckAgentInput", () => {
 
     const result = await retryStuckAgentInput({
       bubbleId: "b_delivery_01",
-      bubbleConfig: createSharedAgentConfig("opencode"),
+      bubbleConfig: createSharedAgentConfig("dsh"),
       sessionsPath: "/tmp/sessions.json",
       activeRole: "meta_reviewer",
       runner,
@@ -4466,7 +4523,7 @@ describe("retryStuckAgentInput", () => {
       ...baseConfig,
       agents: {
         ...baseConfig.agents,
-        reviewer: "reasonix"
+        reviewer: "dsh"
       }
     };
 

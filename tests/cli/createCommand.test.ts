@@ -246,24 +246,24 @@ describe("parseBubbleCreateCommandOptions", () => {
       "--task",
       "Implement X",
       "--implementer",
-      "opencode",
+      "dsh",
       "--implementer-model",
       "lmstudio/pairflow-implementer",
       "--reviewer",
-      "opencode",
+      "dsh",
       "--reviewer-model",
       "lmstudio/pairflow-reviewer",
       "--meta-reviewer",
-      "opencode",
+      "dsh",
       "--meta-reviewer-model",
       "lmstudio/pairflow-meta-reviewer"
     ]);
 
-    expect(parsed.implementer).toBe("opencode");
+    expect(parsed.implementer).toBe("dsh");
     expect(parsed.implementerModel).toBe("lmstudio/pairflow-implementer");
-    expect(parsed.reviewer).toBe("opencode");
+    expect(parsed.reviewer).toBe("dsh");
     expect(parsed.reviewerModel).toBe("lmstudio/pairflow-reviewer");
-    expect(parsed.metaReviewer).toBe("opencode");
+    expect(parsed.metaReviewer).toBe("dsh");
     expect(parsed.metaReviewerModel).toBe("lmstudio/pairflow-meta-reviewer");
   });
 

@@ -34,11 +34,11 @@ describe("runAutoConvergeFlow", () => {
         reviewVerificationArtifactPath: "/tmp/review-verification.json",
         handoff: {
           senderRole: "reviewer",
-          senderAgent: "opencode",
+          senderAgent: "dsh",
           envelopeRound: 2
         },
-        reviewer: "opencode",
-        implementer: "opencode",
+        reviewer: "dsh",
+        implementer: "dsh",
         roundRoleHistory: [],
         transcript: [],
         severityGateRound: 2,
@@ -118,11 +118,11 @@ describe("runAutoConvergeFlow", () => {
           reviewVerificationArtifactPath: "/tmp/review-verification.json",
           handoff: {
             senderRole: "reviewer",
-            senderAgent: "opencode",
+            senderAgent: "dsh",
             envelopeRound: 2
           },
-          reviewer: "opencode",
-          implementer: "opencode",
+          reviewer: "dsh",
+          implementer: "dsh",
           roundRoleHistory: [],
           transcript: [],
           severityGateRound: 2,
@@ -184,11 +184,11 @@ describe("runAutoConvergeFlow", () => {
           reviewVerificationArtifactPath: "/tmp/review-verification.json",
           handoff: {
             senderRole: "reviewer",
-            senderAgent: "opencode",
+            senderAgent: "dsh",
             envelopeRound: 2
           },
-          reviewer: "opencode",
-          implementer: "opencode",
+          reviewer: "dsh",
+          implementer: "dsh",
           roundRoleHistory: [],
           transcript: [],
           severityGateRound: 2,

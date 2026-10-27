@@ -163,7 +163,7 @@ export async function postEmitInterruptDoubleEscape(
 export async function postEmitInterruptAgentPane(
   input: PostEmitInterruptionInput & { agentName?: AgentName }
 ): Promise<void> {
-  const paneAgent = resolveAgentPaneAdapter(input.agentName ?? "opencode");
+  const paneAgent = resolveAgentPaneAdapter(input.agentName ?? "dsh");
   if (paneAgent.postEmitInterruption === "none") {
     return;
   }

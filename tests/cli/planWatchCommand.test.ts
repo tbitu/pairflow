@@ -486,7 +486,7 @@ describe("plan watch command", () => {
     const repoPath = await createTempDir();
     await writeFile(
       join(repoPath, "pairflow.toml"),
-      '[plan_watch.runner]\nbackend = "opencode"\nidle_timeout_seconds = 42\n',
+      '[plan_watch.runner]\nbackend = "dsh"\nidle_timeout_seconds = 42\n',
       "utf8"
     );
     const dependencies: PlanWatchLoopDependencies = {
@@ -532,7 +532,7 @@ describe("plan watch command", () => {
     expect(dependencies.runExecutePairflowPlanContinuation).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({
-        backend: "opencode",
+        backend: "dsh",
         idleTimeoutMs: 42_000
       })
     );
@@ -542,7 +542,7 @@ describe("plan watch command", () => {
     const repoPath = await createTempDir();
     await writeFile(
       join(repoPath, "pairflow.toml"),
-      '[plan_watch.runner]\nbackend = "opencode"\n',
+      '[plan_watch.runner]\nbackend = "dsh"\n',
       "utf8"
     );
 
@@ -568,7 +568,7 @@ describe("plan watch command", () => {
     const repoPath = await createTempDir();
     await writeFile(
       join(repoPath, "pairflow.toml"),
-      '[plan_watch.runner]\nbackend = "opencode"\n',
+      '[plan_watch.runner]\nbackend = "dsh"\n',
       "utf8"
     );
 
@@ -594,7 +594,7 @@ describe("plan watch command", () => {
     const repoPath = await createTempDir();
     await writeFile(
       join(repoPath, "pairflow.toml"),
-      '[plan_watch.runner]\nbackend = "opencode"\n',
+      '[plan_watch.runner]\nbackend = "dsh"\n',
       "utf8"
     );
 
@@ -620,7 +620,7 @@ describe("plan watch command", () => {
     const repoPath = await createTempDir();
     await writeFile(
       join(repoPath, "pairflow.toml"),
-      '[plan_watch.runner]\nbackend = "opencode"\n',
+      '[plan_watch.runner]\nbackend = "dsh"\n',
       "utf8"
     );
 

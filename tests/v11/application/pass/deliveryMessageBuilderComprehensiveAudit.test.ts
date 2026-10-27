@@ -22,9 +22,9 @@ function createBubbleConfig(overrides: Partial<BubbleConfig> = {}): BubbleConfig
     commit_requires_approval: true,
     attach_launcher: "auto",
     agents: {
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     },
     commands: {
       test: "pnpm test",
@@ -47,8 +47,8 @@ function createEnvelope<T extends ProtocolMessageType = "PASS">(
     id: "msg_audit_001",
     ts: "2026-03-19T12:00:00.000Z",
     bubble_id: "b_audit_01",
-    sender: "opencode",
-    recipient: "opencode",
+    sender: "dsh",
+    recipient: "dsh",
     type: "PASS",
     round: 1,
     payload: {
@@ -90,7 +90,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
           envelope: createEnvelope({ type: "TASK" }),
           messageRef: "artifact://task.md",
           bubbleConfig: createBubbleConfig({
-            agents: { implementer: "codex" as never, reviewer: "opencode", meta_reviewer: "opencode" }
+            agents: { implementer: "codex" as never, reviewer: "dsh", meta_reviewer: "dsh" }
           }),
           recipientRole: "implementer",
           workspacePath: "/tmp/workspace"
@@ -119,7 +119,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
           envelope: createEnvelope({ type: "PASS" }),
           messageRef: "artifact://handoff.md",
           bubbleConfig: createBubbleConfig({
-            agents: { implementer: "codex" as never, reviewer: "opencode", meta_reviewer: "opencode" }
+            agents: { implementer: "codex" as never, reviewer: "dsh", meta_reviewer: "dsh" }
           }),
           recipientRole: "implementer",
           workspacePath: "/tmp/workspace"
@@ -166,7 +166,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
           }),
           messageRef: "artifact://reply.md",
           bubbleConfig: createBubbleConfig({
-            agents: { implementer: "codex" as never, reviewer: "opencode", meta_reviewer: "opencode" }
+            agents: { implementer: "codex" as never, reviewer: "dsh", meta_reviewer: "dsh" }
           }),
           recipientRole: "implementer"
         });
@@ -260,7 +260,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
           envelope: createEnvelope({ type: "PASS" }),
           messageRef: "artifact://handoff.md",
           bubbleConfig: createBubbleConfig({
-            agents: { implementer: "opencode", reviewer: "opencode", meta_reviewer: "opencode" }
+            agents: { implementer: "dsh", reviewer: "dsh", meta_reviewer: "dsh" }
           }),
           recipientRole: "reviewer"
         });
@@ -276,7 +276,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
           envelope: createEnvelope({ type: "PASS" }),
           messageRef: "artifact://handoff.md",
           bubbleConfig: createBubbleConfig({
-            agents: { implementer: "opencode", reviewer: "codex" as never, meta_reviewer: "opencode" }
+            agents: { implementer: "dsh", reviewer: "codex" as never, meta_reviewer: "dsh" }
           }),
           recipientRole: "reviewer",
           workspacePath: "/tmp/workspace"
@@ -353,7 +353,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
           envelope: createEnvelope({ type: "PASS" }),
           messageRef: "artifact://handoff.md",
           bubbleConfig: createBubbleConfig({
-            agents: { implementer: "opencode", reviewer: "opencode", meta_reviewer: "opencode" }
+            agents: { implementer: "dsh", reviewer: "dsh", meta_reviewer: "dsh" }
           }),
           recipientRole: "meta-reviewer"
         });
@@ -369,7 +369,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
           envelope: createEnvelope({ type: "PASS" }),
           messageRef: "artifact://handoff.md",
           bubbleConfig: createBubbleConfig({
-            agents: { implementer: "opencode", reviewer: "opencode", meta_reviewer: "codex" as never }
+            agents: { implementer: "dsh", reviewer: "dsh", meta_reviewer: "codex" as never }
           }),
           recipientRole: "meta-reviewer",
           workspacePath: "/tmp/workspace"
@@ -423,7 +423,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
         envelope: createEnvelope({ type: "PASS" }),
         messageRef: "artifact://handoff.md",
         bubbleConfig: createBubbleConfig({
-          agents: { implementer: "codex" as never, reviewer: "opencode", meta_reviewer: "opencode" }
+          agents: { implementer: "codex" as never, reviewer: "dsh", meta_reviewer: "dsh" }
         }),
         recipientRole: "implementer",
         workspacePath: "/tmp/workspace"
@@ -470,7 +470,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
         }),
         messageRef: "artifact://task.md",
         bubbleConfig: createBubbleConfig({
-          agents: { implementer: "opencode", reviewer: "codex" as never, meta_reviewer: "opencode" }
+          agents: { implementer: "dsh", reviewer: "codex" as never, meta_reviewer: "dsh" }
         }),
         recipientRole: "reviewer"
       });
@@ -484,11 +484,11 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
       const msg = buildTmuxDeliveryMessage({
         envelope: createEnvelope({
           type: "TASK",
-          recipient: "opencode"
+          recipient: "dsh"
         }),
         messageRef: "artifact://task.md",
         bubbleConfig: createBubbleConfig({
-          agents: { implementer: "opencode", reviewer: "opencode", meta_reviewer: "opencode" }
+          agents: { implementer: "dsh", reviewer: "dsh", meta_reviewer: "dsh" }
         }),
         recipientRole: "reviewer"
       });
@@ -501,11 +501,11 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
       const opencodeMsg = buildTmuxDeliveryMessage({
         envelope: createEnvelope({
           type: "HUMAN_REPLY",
-          recipient: "opencode"
+          recipient: "dsh"
         }),
         messageRef: "artifact://reply.md",
         bubbleConfig: createBubbleConfig({
-          agents: { implementer: "opencode", reviewer: "opencode", meta_reviewer: "opencode" }
+          agents: { implementer: "dsh", reviewer: "dsh", meta_reviewer: "dsh" }
         }),
         recipientRole: "meta-reviewer"
       });
@@ -519,7 +519,7 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
         }),
         messageRef: "artifact://reply.md",
         bubbleConfig: createBubbleConfig({
-          agents: { implementer: "opencode", reviewer: "opencode", meta_reviewer: "codex" as never }
+          agents: { implementer: "dsh", reviewer: "dsh", meta_reviewer: "codex" as never }
         }),
         recipientRole: "meta-reviewer"
       });
@@ -531,12 +531,12 @@ describe("Delivery Message Builder Comprehensive Audit", () => {
       const opencodeMsg = buildTmuxDeliveryMessage({
         envelope: createEnvelope({
           type: "HUMAN_REPLY",
-          recipient: "opencode",
+          recipient: "dsh",
           payload: { message: "re-check findings" }
         }),
         messageRef: "artifact://reply.md",
         bubbleConfig: createBubbleConfig({
-          agents: { implementer: "opencode", reviewer: "opencode", meta_reviewer: "opencode" }
+          agents: { implementer: "dsh", reviewer: "dsh", meta_reviewer: "dsh" }
         }),
         recipientRole: "meta-reviewer"
       });

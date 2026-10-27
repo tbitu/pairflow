@@ -25,17 +25,17 @@ describe("passWorkspaceContextPreparation", () => {
     const initialConfig = {
       id: "b_pass_ctx_01",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       }
     } as never;
     const backfilledConfig = {
       id: "b_pass_ctx_01",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       }
     } as never;
     const resolved = {
@@ -107,14 +107,14 @@ describe("passWorkspaceContextPreparation", () => {
 
     expect(prepared.resolved.bubbleConfig).toBe(backfilledConfig);
     expect(prepared.bubbleIdentity.bubbleConfig).toBe(backfilledConfig);
-    expect(prepared.implementer).toBe("opencode");
-    expect(prepared.reviewer).toBe("opencode");
-    expect(prepared.metaReviewer).toBe("opencode");
-    expect(prepared.handoff.senderAgent).toBe("opencode");
+    expect(prepared.implementer).toBe("dsh");
+    expect(prepared.reviewer).toBe("dsh");
+    expect(prepared.metaReviewer).toBe("dsh");
+    expect(prepared.handoff.senderAgent).toBe("dsh");
     expect(handoffInput).toEqual({
-      implementer: "opencode",
-      reviewer: "opencode",
-      metaReviewer: "opencode",
+      implementer: "dsh",
+      reviewer: "dsh",
+      metaReviewer: "dsh",
       effectiveLoopMode: "full",
       nowIso
     });
@@ -139,9 +139,9 @@ describe("passWorkspaceContextPreparation", () => {
               bubbleConfig: {
                 id: "b_pass_ctx_02",
                 agents: {
-                  implementer: "opencode",
-                  reviewer: "opencode",
-                  meta_reviewer: "opencode"
+                  implementer: "dsh",
+                  reviewer: "dsh",
+                  meta_reviewer: "dsh"
                 }
               },
               bubblePaths: {
@@ -157,9 +157,9 @@ describe("passWorkspaceContextPreparation", () => {
               bubbleConfig: {
                 id: "b_pass_ctx_02",
                 agents: {
-                  implementer: "opencode",
-                  reviewer: "opencode",
-                  meta_reviewer: "opencode"
+                  implementer: "dsh",
+                  reviewer: "dsh",
+                  meta_reviewer: "dsh"
                 }
               },
               backfilled: false
@@ -213,9 +213,9 @@ describe("passWorkspaceContextPreparation", () => {
             bubbleConfig: {
               id: "b_pass_ctx_03",
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             }
           } as never,
@@ -255,9 +255,9 @@ describe("passWorkspaceContextPreparation", () => {
             bubbleConfig: {
               id: "b_pass_ctx_03",
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             },
             backfilled: false
@@ -318,9 +318,9 @@ describe("passWorkspaceContextPreparation", () => {
               bubbleConfig: {
                 id: "b_pass_ctx_04",
                 agents: {
-                  implementer: "opencode",
-                  reviewer: "opencode",
-                  meta_reviewer: "opencode"
+                  implementer: "dsh",
+                  reviewer: "dsh",
+                  meta_reviewer: "dsh"
                 }
               }
             } as never,
@@ -399,9 +399,9 @@ describe("passWorkspaceContextPreparation", () => {
               bubbleConfig: {
                 id: "b_pass_ctx_05",
                 agents: {
-                  implementer: "opencode",
-                  reviewer: "opencode",
-                  meta_reviewer: "opencode"
+                  implementer: "dsh",
+                  reviewer: "dsh",
+                  meta_reviewer: "dsh"
                 }
               }
             } as never,
@@ -472,9 +472,9 @@ describe("passWorkspaceContextPreparation", () => {
                   meta_review_consecutive_clean_runs_required: 1,
                 },
                 agents: {
-                  implementer: "opencode",
-                  reviewer: "opencode",
-                  meta_reviewer: "opencode"
+                  implementer: "dsh",
+                  reviewer: "dsh",
+                  meta_reviewer: "dsh"
                 }
               }
             } as never,
@@ -484,7 +484,7 @@ describe("passWorkspaceContextPreparation", () => {
                 state: "RUNNING",
                 round: 2,
                 active_role: "reviewer",
-                active_agent: "opencode",
+                active_agent: "dsh",
                 execution_context: {
                   handoff_id: "reviewer:b_pass_ctx_spoof_01:round:2:attempt:1",
                   execution_id: "exec_pass_ctx_spoof_01_round2_real",
@@ -570,9 +570,9 @@ describe("passWorkspaceContextPreparation", () => {
                 meta_review_consecutive_clean_runs_required: 1,
               },
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             },
             bubblePaths: {
@@ -594,9 +594,9 @@ describe("passWorkspaceContextPreparation", () => {
                 meta_review_consecutive_clean_runs_required: 1,
               },
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             },
             backfilled: false
@@ -607,7 +607,7 @@ describe("passWorkspaceContextPreparation", () => {
               bubble_id: "b_pass_ctx_04",
               state: "RUNNING",
               round: 2,
-              active_agent: "opencode",
+              active_agent: "dsh",
               active_role: "implementer",
               execution_context: {
                 handoff_id: "implementer:b_pass_ctx_04:round:2:attempt:1",
@@ -630,9 +630,9 @@ describe("passWorkspaceContextPreparation", () => {
         resolvePassHandoff: (input) => {
           capturedEffectiveLoopMode = input.effectiveLoopMode;
           return {
-            senderAgent: "opencode",
+            senderAgent: "dsh",
             senderRole: "implementer",
-            recipientAgent: "opencode",
+            recipientAgent: "dsh",
             recipientRole: "meta_reviewer",
             envelopeRound: 2,
             nextRound: 2
@@ -685,9 +685,9 @@ describe("passWorkspaceContextPreparation", () => {
                 meta_review_consecutive_clean_runs_required: 1,
               },
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             },
             bubblePaths: {
@@ -709,9 +709,9 @@ describe("passWorkspaceContextPreparation", () => {
                 meta_review_consecutive_clean_runs_required: 1,
               },
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             },
             backfilled: false
@@ -722,7 +722,7 @@ describe("passWorkspaceContextPreparation", () => {
               bubble_id: "b_pass_ctx_05",
               state: "RUNNING",
               round: 2,
-              active_agent: "opencode",
+              active_agent: "dsh",
               active_role: "implementer",
               execution_context: {
                 handoff_id: "reviewer:b_pass_ctx_05:round:2:attempt:1",
@@ -745,9 +745,9 @@ describe("passWorkspaceContextPreparation", () => {
         resolvePassHandoff: (input) => {
           capturedEffectiveLoopMode = input.effectiveLoopMode;
           return {
-            senderAgent: "opencode",
+            senderAgent: "dsh",
             senderRole: "implementer",
-            recipientAgent: "opencode",
+            recipientAgent: "dsh",
             recipientRole: "reviewer",
             envelopeRound: 2,
             nextRound: 2
@@ -798,9 +798,9 @@ describe("passWorkspaceContextPreparation", () => {
                 meta_review_consecutive_clean_runs_required: 1,
               },
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             },
             bubblePaths: {
@@ -822,9 +822,9 @@ describe("passWorkspaceContextPreparation", () => {
                 meta_review_consecutive_clean_runs_required: 1,
               },
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             },
             backfilled: false
@@ -835,7 +835,7 @@ describe("passWorkspaceContextPreparation", () => {
               bubble_id: "b_pass_ctx_06",
               state: "RUNNING",
               round: 2,
-              active_agent: "opencode",
+              active_agent: "dsh",
               active_role: "implementer",
               execution_context: {
                 handoff_id: "implementer:b_pass_ctx_06:round:2:attempt:1",
@@ -858,9 +858,9 @@ describe("passWorkspaceContextPreparation", () => {
         resolvePassHandoff: (input) => {
           capturedEffectiveLoopMode = input.effectiveLoopMode;
           return {
-            senderAgent: "opencode",
+            senderAgent: "dsh",
             senderRole: "implementer",
-            recipientAgent: "opencode",
+            recipientAgent: "dsh",
             recipientRole: "reviewer",
             envelopeRound: 2,
             nextRound: 2

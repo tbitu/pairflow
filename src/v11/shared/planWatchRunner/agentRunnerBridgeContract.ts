@@ -214,5 +214,6 @@ export interface AgentRunnerBridgeResult {
   artifactDir?: string | undefined;
   opencodeSessionId?: string | undefined;
   reasonixSessionId?: string | undefined;
+  dshSessionId?: string | undefined;
   payload?: AgentRunnerContinuationPayload | undefined;
 }

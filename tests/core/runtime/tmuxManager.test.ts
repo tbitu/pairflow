@@ -180,8 +180,8 @@ describe("launchBubbleSessionAck", () => {
       bubbleId: "b_start_ack",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       runner
     });
 
@@ -203,8 +203,8 @@ describe("launchBubbleSessionAck", () => {
       bubbleId: "b_start_exists",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       runner
     });
 
@@ -222,8 +222,8 @@ describe("launchBubbleSessionAck", () => {
       bubbleId: "b_start_missing_workspace_ack",
       workspacePath: "   ",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode"
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh"
     });
 
     expect(ack).toEqual({
@@ -260,8 +260,8 @@ describe("launchBubbleSessionAck", () => {
       bubbleId: "b_start_tmux_fail_ack",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       runner
     });
 
@@ -280,8 +280,8 @@ describe("launchBubbleSessionAck", () => {
       bubbleId,
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       implementerBootstrapMessage: "bootstrap implementer",
       runner: (args: string[]) => {
         if (args[0] === "has-session") {
@@ -327,8 +327,8 @@ describe("launchBubbleSessionAck", () => {
       bubbleId,
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       runner: () => Promise.reject(new Error("tmux has-session transport failed"))
     });
 
@@ -348,8 +348,8 @@ describe("launchBubbleSessionAck", () => {
       bubbleId,
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       runner: () =>
         Promise.resolve({
           stdout: "",
@@ -374,8 +374,8 @@ describe("launchBubbleSessionAck", () => {
         bubbleId: "b_start_parse_failure_ack",
         workspacePath: "/tmp/worktree",
         statusCommand: "status",
-        implementerCommand: "opencode",
-        reviewerCommand: "opencode",
+        implementerCommand: "dsh",
+        reviewerCommand: "dsh",
         runner: (args: string[]) =>
           Promise.resolve({
             stdout:
@@ -418,8 +418,8 @@ describe("launchBubbleSessionAck orchestration", () => {
       bubbleId: "b_start_01",
       workspacePath: "/tmp/worktree",
       statusCommand: "pairflow bubble status --id b_start_01",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       runner
     });
 
@@ -468,7 +468,7 @@ describe("launchBubbleSessionAck orchestration", () => {
       "-t",
       "pf-b_start_01:0",
       "pane-border-format",
-      "#{?#{==:#{pane_index},0},[orchestrator/status]-[b_start_01],#{?#{==:#{pane_index},1},[opencode/implementer],#{?#{==:#{pane_index},2},[opencode/reviewer],#{?#{==:#{pane_index},3},[meta-reviewer],pane-#{pane_index}}}}}"
+      "#{?#{==:#{pane_index},0},[orchestrator/status]-[b_start_01],#{?#{==:#{pane_index},1},[dsh/implementer],#{?#{==:#{pane_index},2},[dsh/reviewer],#{?#{==:#{pane_index},3},[meta-reviewer],pane-#{pane_index}}}}}"
     ]);
     // Unset CLAUDECODE from server global env and session env.
     expect(calls[5]?.args).toEqual([
@@ -573,7 +573,7 @@ describe("launchBubbleSessionAck orchestration", () => {
       `pf-b_start_01:0.${String(getTopologySlotPaneIndex("implementer"))}`,
       "-c",
       "/tmp/worktree",
-      "opencode"
+      "dsh"
     ]);
     expect(calls[18]?.args).toEqual([
       "respawn-pane",
@@ -582,7 +582,7 @@ describe("launchBubbleSessionAck orchestration", () => {
       `pf-b_start_01:0.${String(getTopologySlotPaneIndex("reviewer"))}`,
       "-c",
       "/tmp/worktree",
-      "opencode"
+      "dsh"
     ]);
     expect(calls[19]?.args).toEqual([
       "respawn-pane",
@@ -591,7 +591,7 @@ describe("launchBubbleSessionAck orchestration", () => {
       `pf-b_start_01:0.${String(getTopologySlotPaneIndex("meta_reviewer"))}`,
       "-c",
       "/tmp/worktree",
-      "opencode"
+      "dsh"
     ]);
   });
 
@@ -610,9 +610,9 @@ describe("launchBubbleSessionAck orchestration", () => {
       bubbleId: "b_start_active_only",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
-      metaReviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
+      metaReviewerCommand: "dsh",
       launchImplementerAgent: true,
       launchReviewerAgent: false,
       launchMetaReviewerAgent: false,
@@ -632,7 +632,7 @@ describe("launchBubbleSessionAck orchestration", () => {
       `pf-b_start_active_only:0.${String(getTopologySlotPaneIndex("implementer"))}`,
       "-c",
       "/tmp/worktree",
-      "opencode"
+      "dsh"
     ]);
   });
 
@@ -662,8 +662,8 @@ describe("launchBubbleSessionAck orchestration", () => {
       bubbleId: "b_start_kickoff",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       implementerKickoffMessage: "implementer kickoff message",
       runner
     });
@@ -764,8 +764,8 @@ describe("launchBubbleSessionAck orchestration", () => {
       bubbleId: "b_start_kickoff_retry",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       implementerKickoffMessage: kickoffMessage,
       runner
     });
@@ -812,8 +812,8 @@ describe("launchBubbleSessionAck orchestration", () => {
       bubbleId: "b_start_kickoff_reviewer",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       reviewerKickoffMessage: "reviewer kickoff message",
       runner
     });
@@ -887,8 +887,8 @@ describe("launchBubbleSessionAck orchestration", () => {
       bubbleId: "b_start_kickoff_fail",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       implementerKickoffMessage: "[pairflow] bubble=b_start_kickoff_fail kickoff message",
       runner
     });
@@ -937,7 +937,7 @@ describe("launchBubbleSessionAck orchestration", () => {
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
       implementerCommand: "opencode 'seeded prompt'",
-      reviewerCommand: "opencode",
+      reviewerCommand: "dsh",
       implementerSubmitStartupPrompt: true,
       implementerKickoffMessage: "kickoff message",
       runner
@@ -979,8 +979,8 @@ describe("launchBubbleSessionAck orchestration", () => {
       bubbleId: "b_start_02",
       workspacePath: "/tmp/worktree",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       runner
     });
 
@@ -998,8 +998,8 @@ describe("launchBubbleSessionAck orchestration", () => {
       bubbleId: "b_start_missing_workspace",
       workspacePath: "   ",
       statusCommand: "status",
-      implementerCommand: "opencode",
-      reviewerCommand: "opencode",
+      implementerCommand: "dsh",
+      reviewerCommand: "dsh",
       runner: vi.fn()
     });
 
@@ -1090,7 +1090,7 @@ describe("respawnTmuxPaneCommand", () => {
       sessionName: "pf-b_start_01",
       paneIndex: 2,
       cwd: "/tmp/worktree",
-      command: "opencode",
+      command: "dsh",
       runner
     });
 
@@ -1102,7 +1102,7 @@ describe("respawnTmuxPaneCommand", () => {
         "pf-b_start_01:0.2",
         "-c",
         "/tmp/worktree",
-        "opencode"
+        "dsh"
       ]
     ]);
   });

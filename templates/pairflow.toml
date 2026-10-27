@@ -53,48 +53,42 @@ base_branch = "main"
 # ------------------------------------------------------------------------------
 # 2. Agent Assignments [defaults.agents]
 # ------------------------------------------------------------------------------
-# Supported agent runtimes: "opencode" (for local LLMs) or "reasonix" (for cloud models)
+# Supported agent runtime: "dsh" (DeepSeek Harness, supports both local LLMs and cloud DeepSeek models)
 #
-# RULE: Local LLMs are ALWAYS paired with Opencode. Reasonix is used for cloud
-# models (e.g. DeepSeek). A combination of local LLMs and Reasonix is not supported.
-#
-# Pattern A: Local LLMs (Host Inference via Devcontainer tcpproxy -> LM Studio / Ollama)
-#   Always uses opencode:
-#   implementer = "opencode"
+# Pattern A: Local LLMs (Host Inference via Devcontainer tcpproxy -> LM Studio / Ollama at 127.0.0.1:1235/v1)
+#   implementer = "dsh"
 #   implementer_model = "lmstudio/pairflow-implementer"
-#   reviewer = "opencode"
+#   reviewer = "dsh"
 #   reviewer_model = "lmstudio/pairflow-reviewer"
-#   meta_reviewer = "opencode"
+#   meta_reviewer = "dsh"
 #   meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"
 #
 # Pattern B: Cloud Models (DeepSeek API via DEEPSEEK_API_KEY)
-#   Uses reasonix:
-#   implementer = "reasonix"
-#   implementer_model = "deepseek/deepseek-flash"
-#   reviewer = "reasonix"
-#   reviewer_model = "deepseek/deepseek-flash"
-#   meta_reviewer = "reasonix"
-#   meta_reviewer_model = "deepseek/deepseek-flash"
+#   implementer = "dsh"
+#   implementer_model = "deepseek-flash"
+#   reviewer = "dsh"
+#   reviewer_model = "deepseek-flash"
+#   meta_reviewer = "dsh"
+#   meta_reviewer_model = "deepseek-flash"
 # ------------------------------------------------------------------------------
 [defaults.agents]
-implementer = "opencode"
+implementer = "dsh"
 implementer_model = "lmstudio/pairflow-implementer"
 
-reviewer = "opencode"
+reviewer = "dsh"
 reviewer_model = "lmstudio/pairflow-reviewer"
 
-meta_reviewer = "opencode"
+meta_reviewer = "dsh"
 meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"
 
 
 # ------------------------------------------------------------------------------
 # 3. Per-Agent Watchdog Overrides [defaults.watchdog_timeout_minutes_by_agent]
 # ------------------------------------------------------------------------------
-# Opencode with local LLMs typically requires longer round timeouts (e.g. 120m),
-# while Reasonix with cloud models stays fast (e.g. 30m).
+# Local LLMs typically require longer round timeouts (e.g. 120m),
+# while cloud models stay fast (e.g. 30m).
 [defaults.watchdog_timeout_minutes_by_agent]
-opencode = 120
-reasonix = 30
+dsh = 120
 
 
 # ------------------------------------------------------------------------------
@@ -250,5 +244,5 @@ test = "echo 'Testing...'"
 # Configuration for the background `pairflow plan watch` execution daemon.
 #
 # [plan_watch.runner]
-# backend = "reasonix"         # Agent backend: "reasonix" or "opencode"
+# backend = "dsh"              # Agent backend: "dsh"
 # idle_timeout_seconds = 1800  # Max idle duration before runner stops (<= 2147483)

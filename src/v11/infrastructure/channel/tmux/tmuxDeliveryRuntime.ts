@@ -156,19 +156,20 @@ async function ensureLiveSessionOrRespawn(input: {
   respawnExpectedPaneAgent?: (() => Promise<void>) | undefined;
   sleepForDelayMs?: ((delayMs: number) => Promise<void>) | undefined;
   hasInitialDelay?: boolean | undefined;
-}): Promise<{ ok: boolean; isLiveSession: boolean }> {
+}): Promise<{ ok: boolean; isLiveSession: boolean; promptEmbeddedInRespawn: boolean }> {
   // Unregistered/legacy agents are treated as always-running (no readiness
   // probe, no respawn), preserving pre-reasonix delivery behavior.
   if (
     input.expectedPaneAgent === undefined
     || !isAgentNameRegistered(input.expectedPaneAgent)
   ) {
-    return { ok: true, isLiveSession: false };
+    return { ok: true, isLiveSession: false, promptEmbeddedInRespawn: false };
   }
 
   // When initial delay is present (e.g. from an out-of-band context refresh or warm-up),
-  // the pane was already freshly respawned and warmed up. Treat as fresh (not a reused
-  // persistent session that needs clearSession).
+  // the pane was already freshly respawned and warmed up without the handoff prompt.
+  // Treat as fresh (not a reused persistent session that needs clearSession), while
+  // still delivering the handoff prompt via executeDeliveryHandoff.
   if (input.hasInitialDelay) {
     const ready = await waitForAgentPaneReady(input.expectedPaneAgent, {
       runner: input.runner,
@@ -177,7 +178,7 @@ async function ensureLiveSessionOrRespawn(input: {
       retryDelayMs: 300,
       ...(input.sleepForDelayMs !== undefined ? { sleepForDelayMs: input.sleepForDelayMs } : {})
     });
-    return { ok: ready, isLiveSession: false };
+    return { ok: ready, isLiveSession: false, promptEmbeddedInRespawn: false };
   }
 
   const isUpfrontCli = input.strategy === StartupStrategy.UpfrontCli;
@@ -195,7 +196,7 @@ async function ensureLiveSessionOrRespawn(input: {
       retryDelayMs: 300,
       ...(input.sleepForDelayMs !== undefined ? { sleepForDelayMs: input.sleepForDelayMs } : {})
     });
-    return { ok: ready, isLiveSession: false };
+    return { ok: ready, isLiveSession: false, promptEmbeddedInRespawn: true };
   }
 
   const isLive = await waitForAgentPaneReady(input.expectedPaneAgent, {
@@ -207,11 +208,11 @@ async function ensureLiveSessionOrRespawn(input: {
   });
 
   if (isLive) {
-    return { ok: true, isLiveSession: true };
+    return { ok: true, isLiveSession: true, promptEmbeddedInRespawn: false };
   }
 
   if (input.respawnExpectedPaneAgent === undefined) {
-    return { ok: false, isLiveSession: false };
+    return { ok: false, isLiveSession: false, promptEmbeddedInRespawn: false };
   }
 
   await input.respawnExpectedPaneAgent();
@@ -222,7 +223,7 @@ async function ensureLiveSessionOrRespawn(input: {
     ...(input.sleepForDelayMs !== undefined ? { sleepForDelayMs: input.sleepForDelayMs } : {})
   });
 
-  return { ok: ready, isLiveSession: false };
+  return { ok: ready, isLiveSession: false, promptEmbeddedInRespawn: isUpfrontCli };
 }
 
 /**
@@ -243,7 +244,7 @@ export async function deliverHandoffMessage(input: {
   requireSuccess?: boolean | undefined;
 }): Promise<boolean> {
   const paneAgent = resolveAgentPaneAdapter(input.expectedPaneAgent);
-  if (paneAgent.trustPromptHandling === "opencode") {
+  if (paneAgent.trustPromptHandling === "dsh") {
     await paneAgent.acceptTrustPrompt(input.runner, input.targetPane).catch(() => undefined);
   }
 
@@ -294,11 +295,13 @@ async function executeDeliveryHandoff(input: {
   paneAgent: ReturnType<typeof resolveAgentPaneAdapter>;
   strategy?: StartupStrategy | undefined;
   isLiveSession: boolean;
+  promptEmbeddedInRespawn?: boolean | undefined;
   deliveryAttempts?: number | undefined;
   timing?: TmuxDeliveryTimingOptions | undefined;
 }): Promise<boolean> {
-  const isUpfrontCliFresh = input.strategy === StartupStrategy.UpfrontCli && !input.isLiveSession;
-  if (isUpfrontCliFresh && input.paneAgent.trustPromptHandling === "opencode") {
+  const isUpfrontCliFresh =
+    input.strategy === StartupStrategy.UpfrontCli && input.promptEmbeddedInRespawn === true;
+  if (isUpfrontCliFresh && input.paneAgent.trustPromptHandling === "dsh") {
     await input.paneAgent.acceptTrustPrompt(input.runner, input.targetPane).catch(() => undefined);
   }
 
@@ -342,7 +345,7 @@ export async function attemptTmuxDelivery(input: {
       await sleepForDelayMs(input.initialDelayMs as number);
     }
 
-    const { ok: paneReady, isLiveSession } = await ensureLiveSessionOrRespawn({
+    const { ok: paneReady, isLiveSession, promptEmbeddedInRespawn } = await ensureLiveSessionOrRespawn({
       runner: input.runner,
       targetPane: input.targetPane,
       expectedPaneAgent: input.expectedPaneAgent,
@@ -359,11 +362,7 @@ export async function attemptTmuxDelivery(input: {
       console.error(
         `[tmux delivery] pane not ready for target_pane=${input.targetPane} envelope=${input.envelopeId}; handoff not delivered.`
       );
-      return createRejectedDeliveryAck({
-        reason: "command_failed",
-        message: input.message,
-        ...ackOptions
-      });
+      return createRejectedDeliveryAck({ reason: "command_failed", message: input.message, ...ackOptions });
     }
 
     const paneIdle = await ensureAgentPaneIdle({
@@ -376,23 +375,14 @@ export async function attemptTmuxDelivery(input: {
       console.error(
         `[tmux delivery] pane still busy for target_pane=${input.targetPane} envelope=${input.envelopeId}; handoff not delivered.`
       );
-      return createRejectedDeliveryAck({
-        reason: "pane_busy",
-        message: input.message,
-        ...ackOptions
-      });
+      return createRejectedDeliveryAck({ reason: "pane_busy", message: input.message, ...ackOptions });
     }
 
     const paneAgent = resolveAgentPaneAdapter(input.expectedPaneAgent);
 
-    // If the agent was already running (live session), clear the session so the
-    // new step starts with a clean context, fresh token count, and clean screen.
-    // Skipped only when convergence policy explicitly specifies assume_running.
     if (isLiveSession && input.convergencePolicy !== "assume_running") {
       const cleared = await paneAgent.clearSession(input.runner, input.targetPane, {
-        ...(input.timing?.sleepForDelayMs !== undefined
-          ? { sleepForDelayMs: input.timing.sleepForDelayMs }
-          : {})
+        ...(input.timing?.sleepForDelayMs !== undefined ? { sleepForDelayMs: input.timing.sleepForDelayMs } : {})
       });
       if (!cleared) {
         console.warn(
@@ -410,6 +400,7 @@ export async function attemptTmuxDelivery(input: {
       paneAgent,
       strategy: input.strategy,
       isLiveSession,
+      promptEmbeddedInRespawn,
       deliveryAttempts: input.deliveryAttempts,
       timing: input.timing
     });

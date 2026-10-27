@@ -23,8 +23,8 @@ base_branch = "main"
 bubble_branch = "bubble/b_review_policy_update_01"
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"

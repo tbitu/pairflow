@@ -21,9 +21,9 @@ function createBubbleConfig(overrides: Partial<BubbleConfig> = {}): BubbleConfig
     commit_requires_approval: true,
     attach_launcher: "auto",
     agents: {
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     },
     commands: {
       test: "pnpm test",
@@ -44,8 +44,8 @@ function createEnvelope(overrides: Partial<ProtocolEnvelope> = {}): ProtocolEnve
     id: "msg_20260319_001",
     ts: "2026-03-19T12:00:00.000Z",
     bubble_id: "b_delivery_msg_01",
-    sender: "opencode",
-    recipient: "opencode",
+    sender: "dsh",
+    recipient: "dsh",
     type: "PASS",
     round: 1,
     payload: {
@@ -63,8 +63,8 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
       messageRef: "artifact://handoff.md",
       bubbleConfig: createBubbleConfig({
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
+          implementer: "dsh",
+          reviewer: "dsh",
           meta_reviewer: "codex" as never
         }
       }),
@@ -80,9 +80,9 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
       messageRef: "artifact://handoff.md",
       bubbleConfig: createBubbleConfig({
         agents: {
-          implementer: "reasonix",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         },
         commands: {
           test: "dotnet test",
@@ -107,7 +107,7 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
       messageRef: "artifact://task.md",
       bubbleConfig: createBubbleConfig({
         agents: {
-          implementer: "opencode",
+          implementer: "dsh",
           reviewer: "codex" as never,
           meta_reviewer: "codex" as never
         }
@@ -124,7 +124,7 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
       messageRef: "artifact://reply.md",
       bubbleConfig: createBubbleConfig({
         agents: {
-          implementer: "opencode",
+          implementer: "dsh",
           reviewer: "codex" as never,
           meta_reviewer: "codex" as never
         }
@@ -144,7 +144,7 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
       messageRef: "artifact://approval.md",
       bubbleConfig: createBubbleConfig({
         agents: {
-          implementer: "opencode",
+          implementer: "dsh",
           reviewer: "codex" as never,
           meta_reviewer: "codex" as never
         }
@@ -163,7 +163,7 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
         agents: {
           implementer: "codex" as never,
           reviewer: "codex" as never,
-          meta_reviewer: "opencode"
+          meta_reviewer: "dsh"
         }
       }),
       recipientRole: "meta-reviewer"
@@ -182,8 +182,8 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
       bubbleConfig: createBubbleConfig({
         agents: {
           implementer: "codex" as never,
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       }),
       recipientRole: "implementer"
@@ -200,8 +200,8 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
       messageRef: "artifact://handoff.md",
       bubbleConfig: createBubbleConfig({
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
+          implementer: "dsh",
+          reviewer: "dsh",
           meta_reviewer: "codex" as never
         }
       }),
@@ -218,9 +218,9 @@ describe("buildTmuxDeliveryMessage OVERFLOW_2 minimal formatting for opencode re
       messageRef: "artifact://handoff.md",
       bubbleConfig: createBubbleConfig({
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         }
       }),
       roleArtifactPath: "artifacts/role-reviewer.md",

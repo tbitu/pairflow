@@ -16,9 +16,7 @@ BACKEND="${BACKEND:-ollama}"
 # 0. Ensure workspace and state directories are accessible
 if [ "$(id -u)" -eq 0 ]; then
     mkdir -p /root/.config /root/.local/share
-    [ -L /root/.reasonix ] || ln -sfn /home/vscode/.reasonix /root/.reasonix 2>/dev/null || true
-    [ -L /root/.config/opencode ] || ln -sfn /home/vscode/.config/opencode /root/.config/opencode 2>/dev/null || true
-    [ -L /root/.opencode ] || ln -sfn /home/vscode/.opencode /root/.opencode 2>/dev/null || true
+    [ -L /root/.dsh ] || ln -sfn /home/vscode/.dsh /root/.dsh 2>/dev/null || true
     [ -L /root/.local/share/pnpm ] || ln -sfn /home/vscode/.local/share/pnpm /root/.local/share/pnpm 2>/dev/null || true
     [ -L /root/.npm ] || ln -sfn /home/vscode/.npm /root/.npm 2>/dev/null || true
     [ -L /root/.npm-global ] || ln -sfn /home/vscode/.npm-global /root/.npm-global 2>/dev/null || true
@@ -66,11 +64,9 @@ fi
 
 # 4. Check agent skills availability
 USER_HOME="${HOME:-/home/vscode}"
-if [ ! -d "${USER_HOME}/.opencode/skills/UsePairflow" ]; then
+if [ ! -d "${USER_HOME}/.dsh/skills/UsePairflow" ]; then
     echo "Restoring missing agent skills..."
-    pairflow skills install --skills all --target-dir .opencode --link-other --force
-    mkdir -p "${USER_HOME}/.config/opencode"
-    ln -sfn "${USER_HOME}/.opencode/skills" "${USER_HOME}/.config/opencode/skills"
+    pairflow skills install --skills all --target-dir .dsh --link-other --force
 fi
 
 echo "=== Services Ready ==="

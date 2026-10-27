@@ -413,8 +413,8 @@ describe("emitPassFromWorkspace", { timeout: 20_000 }, () => {
     expect(result.inferredIntent).toBe(true);
     expect(result.envelope.type).toBe("PASS");
     expect(result.envelope.round).toBe(1);
-    expect(result.envelope.sender).toBe("opencode");
-    expect(result.envelope.recipient).toBe("opencode");
+    expect(result.envelope.sender).toBe("dsh");
+    expect(result.envelope.recipient).toBe("dsh");
     expect(passPayload(result).pass_intent).toBe("review");
     expect(passPayload(result).metadata).toEqual(
       expect.objectContaining({
@@ -441,7 +441,7 @@ describe("emitPassFromWorkspace", { timeout: 20_000 }, () => {
     ]);
 
     const loaded = await readStateSnapshot(bubble.paths.statePath);
-    expect(loaded.state.active_agent).toBe("opencode");
+    expect(loaded.state.active_agent).toBe("dsh");
     expect(loaded.state.active_role).toBe("reviewer");
     expect(loaded.state.round).toBe(1);
     expect(loaded.state.last_command_at).toBe(now.toISOString());
@@ -486,15 +486,15 @@ describe("emitPassFromWorkspace", { timeout: 20_000 }, () => {
       now
     });
 
-    expect(result.envelope.sender).toBe("opencode");
-    expect(result.envelope.recipient).toBe("opencode");
+    expect(result.envelope.sender).toBe("dsh");
+    expect(result.envelope.recipient).toBe("dsh");
     expect(result.envelope.round).toBe(1);
     expect(result.inferredIntent).toBe(true);
     expect(passPayload(result).pass_intent).toBe("fix_request");
 
     const updated = await readStateSnapshot(bubble.paths.statePath);
     expect(updated.state.round).toBe(2);
-    expect(updated.state.active_agent).toBe("opencode");
+    expect(updated.state.active_agent).toBe("dsh");
     expect(updated.state.active_role).toBe("implementer");
     expect(updated.state.round_role_history.some((entry) => entry.round === 2)).toBe(true);
   });
@@ -650,7 +650,7 @@ describe("emitPassFromWorkspace", { timeout: 20_000 }, () => {
       cwd: bubble.paths.worktreePath,
       now: new Date("2026-02-21T12:08:00.000Z")
     });
-    expect(implementerPass.envelope.sender).toBe("opencode");
+    expect(implementerPass.envelope.sender).toBe("dsh");
     expect("findings" in implementerPass.envelope.payload).toBe(false);
     expect("findings_claim_state" in implementerPass.envelope.payload).toBe(false);
     expect("findings_claim_source" in implementerPass.envelope.payload).toBe(false);
@@ -1417,20 +1417,20 @@ present`,
 
     const implementerToReviewerDeliveries = deliveryCalls.filter(
       (call) =>
-        call.sender === "opencode" &&
-        call.recipient === "opencode" &&
+        call.sender === "dsh" &&
+        call.recipient === "dsh" &&
         call.initialDelayMs === 1500
     );
     expect(implementerToReviewerDeliveries).toEqual([
       {
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         round: 1,
         initialDelayMs: 1500
       },
       {
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         round: 2,
         initialDelayMs: 1500
       }

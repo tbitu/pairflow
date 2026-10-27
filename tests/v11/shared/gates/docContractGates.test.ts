@@ -35,9 +35,9 @@ function createBubbleConfig(): BubbleConfig {
     commit_requires_approval: true,
     accuracy_critical: false,
     agents: {
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     },
     commands: {
       test: "pnpm test",

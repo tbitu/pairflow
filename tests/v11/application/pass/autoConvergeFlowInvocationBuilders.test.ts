@@ -47,15 +47,15 @@ function createAutoConvergeBaseInput(
       bubbleInstanceId: "bi_1234567890_abcdef0123456789"
     },
     handoff: {
-      senderAgent: "opencode",
+      senderAgent: "dsh",
       senderRole: "reviewer",
-      recipientAgent: "opencode",
+      recipientAgent: "dsh",
       recipientRole: "implementer",
       envelopeRound: 4,
       nextRound: 5
     },
-    reviewer: "opencode",
-    implementer: "opencode",
+    reviewer: "dsh",
+    implementer: "dsh",
     state: {
       state: "RUNNING",
       round: 4,
@@ -173,7 +173,7 @@ describe("autoConvergeFlowInvocationBuilders", () => {
       now: new Date("2026-03-19T22:20:00.000Z"),
       expectedStateFingerprint: "fp_auto_02",
       expectedRound: 4,
-      expectedReviewer: "opencode",
+      expectedReviewer: "dsh",
       onDownstreamRejected: (reason) => {
         throw new Error(reason);
       }
@@ -245,7 +245,7 @@ describe("autoConvergeFlowInvocationBuilders", () => {
       now: new Date("2026-03-19T22:20:00.000Z"),
       expectedStateFingerprint: "fp_auto_03",
       expectedRound: 4,
-      expectedReviewer: "opencode",
+      expectedReviewer: "dsh",
       onDownstreamRejected: (reason) => {
         throw new Error(reason);
       }
@@ -303,7 +303,7 @@ describe("autoConvergeFlowInvocationBuilders", () => {
       now: new Date("2026-03-19T22:20:00.000Z"),
       expectedStateFingerprint: "fp_auto_04",
       expectedRound: 4,
-      expectedReviewer: "opencode",
+      expectedReviewer: "dsh",
       onDownstreamRejected: (reason) => {
         throw new Error(reason);
       }

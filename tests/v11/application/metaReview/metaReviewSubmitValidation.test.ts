@@ -30,7 +30,7 @@ function createMetaReviewRunningState(
     bubble_id: "b_meta_submit_validation_01",
     state: "RUNNING",
     round: 2,
-    active_agent: "opencode",
+    active_agent: "dsh",
     active_since: "2026-04-26T11:00:00.000Z",
     active_role: "meta_reviewer",
     execution_context: metaReviewExecutionContextToRunningContext(
@@ -104,11 +104,11 @@ describe("metaReviewCommandSubmitValidation", () => {
     await expect(
       assertMetaReviewSubmitterAuthority({
         bubbleId: "b_meta_submit_validation_01",
-        metaReviewerAgent: "opencode",
+        metaReviewerAgent: "dsh",
         sessionsPath: "/tmp/runtime-sessions.json",
         readRuntimeSessions: async () => ({}),
         state: createMetaReviewRunningState({
-          active_agent: "opencode"
+          active_agent: "dsh"
         })
       })
     ).resolves.toBeUndefined();
@@ -118,7 +118,7 @@ describe("metaReviewCommandSubmitValidation", () => {
     await expect(
       assertMetaReviewSubmitterAuthority({
         bubbleId: "b_meta_submit_validation_01",
-        metaReviewerAgent: "opencode",
+        metaReviewerAgent: "dsh",
         sessionsPath: "/tmp/runtime-sessions.json",
         readRuntimeSessions: async () => ({}),
         state: createMetaReviewRunningState({
@@ -134,7 +134,7 @@ describe("metaReviewCommandSubmitValidation", () => {
   it("reads non-default meta-reviewer ownership from the prepared submit context path", async () => {
     const readRuntimeSessions = vi.fn(async () => ({}));
     const state = createMetaReviewRunningState({
-      active_agent: "opencode"
+      active_agent: "dsh"
     });
     const prepared = await prepareAcceptedMetaReviewSubmit({
       submitInput: {
@@ -162,9 +162,9 @@ describe("metaReviewCommandSubmitValidation", () => {
             bubbleConfig: {
               id: "b_meta_submit_validation_01",
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               }
             }
           }) as never,
@@ -184,7 +184,7 @@ describe("metaReviewCommandSubmitValidation", () => {
       "/tmp/b_meta_submit_validation_01/sessions.json",
       { allowMissing: true }
     );
-    expect(prepared.resolved.bubbleConfig.agents.meta_reviewer).toBe("opencode");
+    expect(prepared.resolved.bubbleConfig.agents.meta_reviewer).toBe("dsh");
     expect(prepared.executionContext.active_role).toBe("meta_reviewer");
     expect(prepared.runId).toBe("run_meta_submit_validation_prepare_01");
   });

@@ -425,10 +425,10 @@ describe("postEmitInterruptDoubleEscape", () => {
     }
   });
 
-  it("should be a no-op for reasonix (no double-Escape interruption) even with a live session", async () => {
+  it("should send double-Escape for dsh when a live session is present", async () => {
     const tmpDir = `/tmp/pf-test-sessions-${randomUUID().slice(0, 8)}`;
     const sessionsPath = `${tmpDir}/sessions.json`;
-    const bubbleId = "test-bubble-reasonix";
+    const bubbleId = "test-bubble-dsh";
     const sessionName = "pf-test-session";
     const nowIso = new Date().toISOString();
 
@@ -456,13 +456,12 @@ describe("postEmitInterruptDoubleEscape", () => {
       await postEmitInterruptAgentPane({
         sessionsPath,
         bubbleId,
-        agentName: "reasonix",
+        agentName: "dsh",
         tmuxRunner: mockRunner,
       });
 
-      // reasonix's post-emit interruption mode is "none": no tmux interaction
-      // of any kind (not even a session registry read).
-      expect(tmuxCalls).toHaveLength(0);
+      const sendKeysCalls = tmuxCalls.filter((c) => c[0] === "send-keys");
+      expect(sendKeysCalls).toHaveLength(2);
     } finally {
       await rm(tmpDir, { recursive: true, force: true });
     }

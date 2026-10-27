@@ -671,11 +671,11 @@ attach_launcher = "ghostty"
 base_branch = "main"
 
 [defaults.agents]
-implementer = "opencode"
+implementer = "dsh"
 implementer_model = "lmstudio/pairflow-implementer"
-reviewer = "opencode"
+reviewer = "dsh"
 reviewer_model = "lmstudio/pairflow-reviewer"
-meta_reviewer = "opencode"
+meta_reviewer = "dsh"
 meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"
 `);
 
@@ -683,11 +683,11 @@ meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"
     expect(parsed.defaults).toEqual({
       base_branch: "main",
       agents: {
-        implementer: "opencode",
+        implementer: "dsh",
         implementer_model: "lmstudio/pairflow-implementer",
-        reviewer: "opencode",
+        reviewer: "dsh",
         reviewer_model: "lmstudio/pairflow-reviewer",
-        meta_reviewer: "opencode",
+        meta_reviewer: "dsh",
         meta_reviewer_model: "lmstudio/pairflow-meta-reviewer"
       }
     });

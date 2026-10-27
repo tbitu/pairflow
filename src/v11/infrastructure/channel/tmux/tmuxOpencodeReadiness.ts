@@ -6,6 +6,7 @@ import {
 } from "./tmuxProcessProbe.js";
 
 const OPENCODE_PROCESS_COMM_MATCHERS = [
+  "dsh",
   "opencode",
   "node",
   "mainthread",
@@ -14,6 +15,9 @@ const OPENCODE_PROCESS_COMM_MATCHERS = [
 ];
 
 const READY_TEXT_PATTERNS = [
+  /\[dsh\//i,
+  /waiting for pairflow input/i,
+  /❯/u,
   /ask anything/i,
   /tab agents/i,
   /ctrl\+p commands/i,

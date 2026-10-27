@@ -16,9 +16,7 @@ services:
       # Bind-mount host sibling .pairflow-worktrees so worktrees exist directly on the host filesystem
       - ../.pairflow-worktrees:/workspaces/.pairflow-worktrees:z
       # Persist agent configurations, credentials, and package caches
-      - pairflow-reasonix-state:/home/vscode/.reasonix
-      - pairflow-opencode-state:/home/vscode/.config/opencode
-      - pairflow-opencode-home:/home/vscode/.opencode
+      - pairflow-dsh-state:/home/vscode/.dsh
       - pairflow-npm-cache:/home/vscode/.npm
       - pairflow-pnpm-store:/home/vscode/.local/share/pnpm
       - pairflow-antigravity-state:/home/vscode/.gemini
@@ -47,9 +45,7 @@ services:
       - pairflow-ollama-models:/root/.ollama
 
 volumes:
-  pairflow-reasonix-state:
-  pairflow-opencode-state:
-  pairflow-opencode-home:
+  pairflow-dsh-state:
   pairflow-npm-cache:
   pairflow-pnpm-store:
   pairflow-antigravity-state:

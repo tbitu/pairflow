@@ -16,7 +16,7 @@ function buildMinimalGateEnvelope() {
     ts: "2026-06-29T09:00:00.000Z",
     bubble_id: "b_auto_rework_test",
     sender: "orchestrator",
-    recipient: "opencode",
+    recipient: "dsh",
     type: "REWORK_REQUEST" as const,
     round: 2,
     payload: {
@@ -55,9 +55,9 @@ function buildMinimalResolved() {
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",

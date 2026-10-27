@@ -1,5 +1,5 @@
 ---
-name: UsePairflow
+name: use-pairflow
 description: Manage pairflow bubble lifecycle with strict state-aware routing, per-case `pairflow agent emit` recipes, and optional evidence bootstrap planning. USE WHEN create/start bubble OR intervene/troubleshoot active bubbles OR configure/initialize repository pairflow.toml (`pairflow.toml` in repo root) OR an agent emit fails/is rejected or the emit command is unclear (`--kind pass|convergence|human_question|meta_review_result`, handoff/execution authority, `--intent`, `--finding`, `--report-json`) OR check what an agent emitted (emit-history / emit-log) OR review for approval OR close/approve/rework/commit/merge OR cleanup/recovery OR bootstrap evidence.
 ---
 

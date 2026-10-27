@@ -26,8 +26,8 @@ base_branch = "main"
 bubble_branch = "bubble/b_test_01"
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"
@@ -51,14 +51,13 @@ describe("bubble config schema", () => {
     expect(config.local_overlay?.enabled).toBe(true);
     expect(config.local_overlay?.mode).toBe("symlink");
     expect(config.local_overlay?.entries).toEqual([
-      ".opencode",
-      ".reasonix",
+      ".dsh",
       ".mcp.json",
       ".env.local",
       ".env.production"
     ]);
     expect(config.doc_contract_gates.round_gate_applies_after).toBe(2);
-    expect(config.agents.meta_reviewer).toBe("opencode");
+    expect(config.agents.meta_reviewer).toBe("dsh");
     expect(config.role_mcp).toEqual({
       implementer: "disabled",
       reviewer: "disabled",
@@ -112,21 +111,19 @@ observer = "enabled"
   it("parses and roundtrips a per-agent watchdog timeout override", () => {
     const config = parseBubbleConfigToml(`${baseToml}
 [watchdog_timeout_minutes_by_agent]
-opencode = 120
-reasonix = 30
+dsh = 120
 `);
 
     expect(config.watchdog_timeout_minutes_by_agent).toEqual({
-      opencode: 120,
-      reasonix: 30
+      dsh: 120
     });
 
     const rendered = renderBubbleConfigToml(config);
     expect(rendered).toContain("[watchdog_timeout_minutes_by_agent]");
-    expect(rendered).toContain("opencode = 120");
+    expect(rendered).toContain("dsh = 120");
     expect(
       parseBubbleConfigToml(rendered).watchdog_timeout_minutes_by_agent
-    ).toEqual({ opencode: 120, reasonix: 30 });
+    ).toEqual({ dsh: 120 });
   });
 
   it("omits watchdog_timeout_minutes_by_agent from the rendered config when unset", () => {
@@ -141,7 +138,7 @@ reasonix = 30
     const result = validateBubbleConfig(
       parseToml(`${baseToml}
 [watchdog_timeout_minutes_by_agent]
-opencode = 0
+dsh = 0
 made_up_agent = 10
 `)
     );
@@ -151,12 +148,12 @@ made_up_agent = 10
       return;
     }
     expect(result.errors).toContainEqual({
-      path: "watchdog_timeout_minutes_by_agent.opencode",
+      path: "watchdog_timeout_minutes_by_agent.dsh",
       message: "Must be a positive integer"
     });
     expect(result.errors).toContainEqual({
       path: "watchdog_timeout_minutes_by_agent.made_up_agent",
-      message: "Must be one of: opencode, reasonix"
+      message: "Must be one of: dsh"
     });
   });
 
@@ -164,56 +161,56 @@ made_up_agent = 10
     const config = parseBubbleConfigToml(baseToml);
 
     expect(config.agents).toEqual({
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     });
 
     const rendered = renderBubbleConfigToml(config);
-    expect(rendered).toContain('meta_reviewer = "opencode"');
+    expect(rendered).toContain('meta_reviewer = "dsh"');
   });
 
   it("roundtrips an explicit non-default meta-reviewer binding", () => {
     const config = parseBubbleConfigToml(
       baseToml.replace(
-        '[agents]\nimplementer = "opencode"\nreviewer = "opencode"',
-        '[agents]\nimplementer = "opencode"\nreviewer = "opencode"\nmeta_reviewer = "opencode"'
+        '[agents]\nimplementer = "dsh"\nreviewer = "dsh"',
+        '[agents]\nimplementer = "dsh"\nreviewer = "dsh"\nmeta_reviewer = "dsh"'
       )
     );
 
     expect(config.agents).toEqual({
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     });
 
     const rendered = renderBubbleConfigToml(config);
-    expect(rendered).toContain('meta_reviewer = "opencode"');
-    expect(parseBubbleConfigToml(rendered).agents.meta_reviewer).toBe("opencode");
+    expect(rendered).toContain('meta_reviewer = "dsh"');
+    expect(parseBubbleConfigToml(rendered).agents.meta_reviewer).toBe("dsh");
   });
 
   it("roundtrips optional role-specific agent models", () => {
     const config = parseBubbleConfigToml(
       baseToml.replace(
-        '[agents]\nimplementer = "opencode"\nreviewer = "opencode"',
+        '[agents]\nimplementer = "dsh"\nreviewer = "dsh"',
         [
           "[agents]",
-          'implementer = "opencode"',
+          'implementer = "dsh"',
           'implementer_model = "gpt-5.2"',
-          'reviewer = "opencode"',
+          'reviewer = "dsh"',
           'reviewer_model = "opencode-sonnet-4-5"',
-          'meta_reviewer = "opencode"',
+          'meta_reviewer = "dsh"',
           'meta_reviewer_model = "gpt-5.2-mini"'
         ].join("\n")
       )
     );
 
     expect(config.agents).toMatchObject({
-      implementer: "opencode",
+      implementer: "dsh",
       implementer_model: "gpt-5.2",
-      reviewer: "opencode",
+      reviewer: "dsh",
       reviewer_model: "opencode-sonnet-4-5",
-      meta_reviewer: "opencode",
+      meta_reviewer: "dsh",
       meta_reviewer_model: "gpt-5.2-mini"
     });
 
@@ -229,14 +226,14 @@ made_up_agent = 10
   it("trims trailing whitespace from agent model names in bubble config", () => {
     const config = parseBubbleConfigToml(
       baseToml.replace(
-        '[agents]\nimplementer = "opencode"\nreviewer = "opencode"',
+        '[agents]\nimplementer = "dsh"\nreviewer = "dsh"',
         [
           "[agents]",
-          'implementer = "opencode"',
+          'implementer = "dsh"',
           'implementer_model = "gpt-5.2 "',
-          'reviewer = "opencode"',
+          'reviewer = "dsh"',
           'reviewer_model = " opencode-sonnet-4-5"',
-          'meta_reviewer = "opencode"',
+          'meta_reviewer = "dsh"',
           'meta_reviewer_model = " gpt-5.2-mini "'
         ].join("\n")
       )
@@ -250,14 +247,14 @@ made_up_agent = 10
   it("trims trailing slashes from agent model names in bubble config", () => {
     const config = parseBubbleConfigToml(
       baseToml.replace(
-        '[agents]\nimplementer = "opencode"\nreviewer = "opencode"',
+        '[agents]\nimplementer = "dsh"\nreviewer = "dsh"',
         [
           "[agents]",
-          'implementer = "opencode"',
+          'implementer = "dsh"',
           'implementer_model = "gpt-5.2/"',
-          'reviewer = "opencode"',
+          'reviewer = "dsh"',
           'reviewer_model = "opencode-sonnet-4-5//"',
-          'meta_reviewer = "opencode"',
+          'meta_reviewer = "dsh"',
           'meta_reviewer_model = "gpt-5.2-mini/"'
         ].join("\n")
       )
@@ -272,8 +269,8 @@ made_up_agent = 10
     const result = validateBubbleConfig(
       parseToml(
         `${baseToml.replace(
-          '[agents]\nimplementer = "opencode"\nreviewer = "opencode"',
-          '[agents]\nimplementer = "opencode"\nreviewer = "opencode"\nmeta_reviewer = "gpt"'
+          '[agents]\nimplementer = "dsh"\nreviewer = "dsh"',
+          '[agents]\nimplementer = "dsh"\nreviewer = "dsh"\nmeta_reviewer = "gpt"'
         )}`
       )
     );
@@ -285,7 +282,7 @@ made_up_agent = 10
 
     expect(result.errors).toContainEqual({
       path: "agents.meta_reviewer",
-      message: "Must be one of: opencode, reasonix"
+      message: "Must be one of: dsh"
     });
   });
 
@@ -636,9 +633,9 @@ round_gate_applies_after = -1
       commit_requires_approval: true,
       accuracy_critical: false,
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -673,9 +670,9 @@ round_gate_applies_after = -1
       bubble_branch: "bubble/b_test_01",
       severity_gate_round: 3,
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -712,9 +709,9 @@ round_gate_applies_after = -1
         meta_review_consecutive_clean_runs_required: 1,
       },
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -750,9 +747,9 @@ round_gate_applies_after = -1
         meta_review_auto_rework_min_severity: "P0"
       },
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -794,9 +791,9 @@ round_gate_applies_after = -1
           meta_review_consecutive_clean_runs_required: value
         },
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         },
         commands: {
           test: "pnpm test",
@@ -845,9 +842,9 @@ meta_review_consecutive_clean_runs_required = ${tomlValue}
       base_branch: "main",
       bubble_branch: "bubble/b_test_01",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -886,9 +883,9 @@ meta_review_consecutive_clean_runs_required = ${tomlValue}
       bubble_branch: "bubble/b_test_01",
       severity_gate_round: 4.5,
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -925,9 +922,9 @@ meta_review_consecutive_clean_runs_required = ${tomlValue}
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -955,9 +952,9 @@ meta_review_consecutive_clean_runs_required = ${tomlValue}
       base_branch: "main",
       bubble_branch: "bubble/b_test_01",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1000,9 +997,9 @@ meta_review_consecutive_clean_runs_required = ${tomlValue}
       base_branch: "main",
       bubble_branch: "bubble/b_test_01",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1163,9 +1160,9 @@ remote = "homelab"
       max_rounds: 8,
       commit_requires_approval: true,
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1204,9 +1201,9 @@ remote = "homelab"
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1269,9 +1266,9 @@ remote = "homelab"
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1320,9 +1317,9 @@ remote = "homelab"
         commit_requires_approval: true,
         attach_launcher: value,
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
-          meta_reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh",
+          meta_reviewer: "dsh"
         },
         commands: {
           test: "pnpm test",
@@ -1358,9 +1355,9 @@ remote = "homelab"
       commit_requires_approval: true,
       attach_launcher: "wezterm",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1389,8 +1386,8 @@ bubble_branch = "bubble/b_test_critical_01"
 accuracy_critical = true
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"
@@ -1419,9 +1416,9 @@ typecheck = "pnpm typecheck"
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1475,8 +1472,8 @@ typecheck = "pnpm typecheck"
       severity_gate_round: 4,
       commit_requires_approval: true,
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1488,8 +1485,8 @@ typecheck = "pnpm typecheck"
     if (!result.ok) {
       return;
     }
-    expect(result.value.agents.implementer).toBe("opencode");
-    expect(result.value.agents.reviewer).toBe("opencode");
+    expect(result.value.agents.implementer).toBe("dsh");
+    expect(result.value.agents.reviewer).toBe("dsh");
   });
 
   it("renders and re-parses bubble TOML", () => {
@@ -1513,9 +1510,9 @@ typecheck = "pnpm typecheck"
       open_remote_command:
         'code --folder-uri "vscode-remote://ssh-remote+{{remote_authority}}{{remote_clone_path}}"',
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1564,9 +1561,9 @@ typecheck = "pnpm typecheck"
       severity_gate_round: 4,
       commit_requires_approval: true,
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1599,8 +1596,8 @@ bubble_branch = "bubble/b_test_open_command"
 open_command = "cursor --reuse-window {{worktree_path}}"
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"
@@ -1619,8 +1616,8 @@ bubble_branch = "bubble/b_test_open_remote_command"
 open_remote_command = "code --folder-uri \\"vscode-remote://ssh-remote+{{remote_authority}}{{remote_clone_path}}\\""
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"
@@ -1640,9 +1637,9 @@ typecheck = "pnpm typecheck"
       bubble_branch: "bubble/b_test_open_command_invalid",
       open_command: "   ",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1667,9 +1664,9 @@ typecheck = "pnpm typecheck"
       bubble_branch: "bubble/b_test_open_remote_command_invalid",
       open_remote_command: "   ",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1704,9 +1701,9 @@ typecheck = "pnpm typecheck"
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1746,9 +1743,9 @@ typecheck = "pnpm typecheck"
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1781,9 +1778,9 @@ typecheck = "pnpm typecheck"
       severity_gate_round: 4,
       commit_requires_approval: true,
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -1857,7 +1854,7 @@ id = "b"
     expect(() =>
       parseToml(`
 [[agents]]
-name = "opencode"
+name = "dsh"
 `)
     ).toThrow(/Array-of-tables/u);
   });

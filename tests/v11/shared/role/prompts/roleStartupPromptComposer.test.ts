@@ -14,9 +14,9 @@ const baseContext = {
 };
 
 describe("composeRolePrompt (non-tmux_paste agents return undefined)", () => {
-  it("returns undefined for reasonix on startup (role delivered via artifact file, not paste)", () => {
+  it("returns undefined for dsh on startup (role delivered via role artifact and CLI arg)", () => {
     const prompt = composeRolePrompt({
-      agentName: "reasonix",
+      agentName: "dsh",
       role: "implementer",
       phase: "startup",
       context: baseContext
@@ -25,20 +25,9 @@ describe("composeRolePrompt (non-tmux_paste agents return undefined)", () => {
     expect(prompt).toBeUndefined();
   });
 
-  it("returns undefined for opencode on startup (role delivered via --agent CLI arg)", () => {
+  it("returns undefined for dsh reviewer on startup", () => {
     const prompt = composeRolePrompt({
-      agentName: "opencode",
-      role: "implementer",
-      phase: "startup",
-      context: baseContext
-    });
-
-    expect(prompt).toBeUndefined();
-  });
-
-  it("returns undefined for reasonix reviewer on startup", () => {
-    const prompt = composeRolePrompt({
-      agentName: "reasonix",
+      agentName: "dsh",
       role: "reviewer",
       phase: "startup",
       context: {
@@ -50,9 +39,9 @@ describe("composeRolePrompt (non-tmux_paste agents return undefined)", () => {
     expect(prompt).toBeUndefined();
   });
 
-  it("returns undefined for reasonix meta-reviewer on startup", () => {
+  it("returns undefined for dsh meta-reviewer on startup", () => {
     const prompt = composeRolePrompt({
-      agentName: "reasonix",
+      agentName: "dsh",
       role: "meta_reviewer",
       phase: "startup",
       context: baseContext
@@ -61,29 +50,14 @@ describe("composeRolePrompt (non-tmux_paste agents return undefined)", () => {
     expect(prompt).toBeUndefined();
   });
 
-  it("returns undefined for reasonix on resume", () => {
+  it("returns undefined for dsh on resume", () => {
     const prompt = composeRolePrompt({
-      agentName: "reasonix",
+      agentName: "dsh",
       role: "implementer",
       phase: "resume",
       context: {
         ...baseContext,
-        state: { state: "RUNNING", round: 1, active_agent: "reasonix", active_role: "implementer", active_since: null },
-        transcriptSummary: "implements a test task"
-      }
-    });
-
-    expect(prompt).toBeUndefined();
-  });
-
-  it("returns undefined for opencode on resume (role delivered via --agent, not paste)", () => {
-    const prompt = composeRolePrompt({
-      agentName: "opencode",
-      role: "implementer",
-      phase: "resume",
-      context: {
-        ...baseContext,
-        state: { state: "RUNNING", round: 1, active_agent: "opencode", active_role: "implementer", active_since: null },
+        state: { state: "RUNNING", round: 1, active_agent: "dsh", active_role: "implementer", active_since: null },
         transcriptSummary: "implements a test task"
       }
     });

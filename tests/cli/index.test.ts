@@ -220,7 +220,7 @@ describe("runCli", () => {
     expect(stdoutSpy).toHaveBeenCalled();
     const output = stdoutSpy.mock.calls.map((call) => String(call[0])).join("");
     expect(output).toContain("pairflow skills install");
-    expect(output).toContain("--target-dir .opencode");
+    expect(output).toContain("--target-dir .dsh|.opencode");
   });
 
   it("routes top-level ask-human help to removal guidance", async () => {

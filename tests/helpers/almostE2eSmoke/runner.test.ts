@@ -49,8 +49,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -100,8 +100,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -224,8 +224,8 @@ describe("almost e2e smoke runner", () => {
             bubbleId: "bubble-1",
             workspacePath: "/tmp/worktree",
             statusCommand: "pairflow bubble status",
-            implementerCommand: "opencode",
-            reviewerCommand: "opencode"
+            implementerCommand: "dsh",
+            reviewerCommand: "dsh"
           });
         }
       })
@@ -268,8 +268,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -308,8 +308,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -344,8 +344,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -380,8 +380,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -420,8 +420,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -454,8 +454,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -498,8 +498,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -530,8 +530,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -560,8 +560,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -600,8 +600,8 @@ describe("almost e2e smoke runner", () => {
             bubbleId: "other-bubble",
             workspacePath: "/tmp/worktree",
             statusCommand: "pairflow bubble status",
-            implementerCommand: "opencode",
-            reviewerCommand: "opencode"
+            implementerCommand: "dsh",
+            reviewerCommand: "dsh"
           });
         }
       })
@@ -630,8 +630,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -685,8 +685,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -728,8 +728,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -777,8 +777,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -814,8 +814,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -870,8 +870,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -910,8 +910,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });
@@ -946,8 +946,8 @@ describe("almost e2e smoke runner", () => {
           bubbleId: "bubble-1",
           workspacePath: "/tmp/worktree",
           statusCommand: "pairflow bubble status",
-          implementerCommand: "opencode",
-          reviewerCommand: "opencode"
+          implementerCommand: "dsh",
+          reviewerCommand: "dsh"
         });
       }
     });

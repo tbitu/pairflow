@@ -88,7 +88,7 @@ describe("confirmTmuxPaneMarkerSubmission", () => {
     );
 
     const mockAgent: AgentPaneAdapter = {
-      ...resolveAgentPaneAdapter("reasonix"),
+      ...resolveAgentPaneAdapter("dsh"),
       isBusy: (output: string) => output.includes("working ·"),
       findLastPromptIndex: () => -1,
       hasVisiblePrompt: () => true
@@ -117,7 +117,7 @@ describe("confirmTmuxPaneMarkerSubmission", () => {
     );
 
     const mockAgent: AgentPaneAdapter = {
-      ...resolveAgentPaneAdapter("reasonix"),
+      ...resolveAgentPaneAdapter("dsh"),
       findLastPromptIndex: (lines) => lines.findIndex((l) => l.startsWith("❯")),
       hasVisiblePrompt: () => true
     };
@@ -143,7 +143,7 @@ describe("confirmTmuxPaneMarkerSubmission", () => {
     );
 
     const mockAgent: AgentPaneAdapter = {
-      ...resolveAgentPaneAdapter("reasonix"),
+      ...resolveAgentPaneAdapter("dsh"),
       isBusy: (output: string) => output.includes("working ·"),
       findLastPromptIndex: (lines) => lines.findIndex((l) => l.startsWith("❯")),
       hasVisiblePrompt: () => true

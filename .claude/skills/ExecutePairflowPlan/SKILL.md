@@ -1,5 +1,5 @@
 ---
-name: ExecutePairflowPlan
+name: execute-pairflow-plan
 description: Orchestrate approved Pairflow plans through the next correct local workflow route, including post-close aftermath handoff, until a settled checkpoint or real blocker is reached. USE WHEN execute a plan, continue plan-driven task progression, or determine the next delegated plan/task/bubble workflow.
 ---
 

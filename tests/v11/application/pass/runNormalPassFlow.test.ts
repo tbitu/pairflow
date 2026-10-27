@@ -51,8 +51,8 @@ describe("runNormalPassFlow", () => {
         },
         handoff: {
           senderRole: "reviewer",
-          senderAgent: "opencode",
-          recipientAgent: "opencode",
+          senderAgent: "dsh",
+          recipientAgent: "dsh",
           recipientRole: "implementer",
           envelopeRound: 2,
           nextRound: 3
@@ -166,8 +166,8 @@ describe("runNormalPassFlow", () => {
         },
         handoff: {
           senderRole: "implementer",
-          senderAgent: "opencode",
-          recipientAgent: "opencode",
+          senderAgent: "dsh",
+          recipientAgent: "dsh",
           recipientRole: "reviewer",
           envelopeRound: 2,
           nextRound: 2

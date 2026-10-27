@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { resolveFreshImplementerStartupPrompt } from "../../../../src/v11/application/start/internal/runtime/resumeStartupPrompts.js";
 import { shouldSubmitStartupPrompt } from "../../../../src/v11/shared/command/startupPromptGate.js";
 
-function makeContext(agent: "opencode" | "reasonix") {
+function makeContext(agent: "dsh") {
   return {
     context: {
       resolved: {
@@ -25,18 +25,11 @@ function makeContext(agent: "opencode" | "reasonix") {
 }
 
 describe("resolveFreshImplementerStartupPrompt", () => {
-  it("returns undefined for reasonix so the short single-line kickoff is pasted instead of the long role prompt", () => {
-    const prompt = resolveFreshImplementerStartupPrompt(makeContext("reasonix"));
+  it("returns undefined for dsh so the kickoff is delivered cleanly", () => {
+    const prompt = resolveFreshImplementerStartupPrompt(makeContext("dsh"));
     expect(prompt).toBeUndefined();
-    // With no startup prompt, the seed pastes the kickoff message.
     expect(
-      shouldSubmitStartupPrompt("reasonix", prompt)
+      shouldSubmitStartupPrompt("dsh", prompt)
     ).toBe(false);
-  });
-
-  it("returns undefined for opencode (its role identity goes through --agent CLI args)", () => {
-    expect(
-      resolveFreshImplementerStartupPrompt(makeContext("opencode"))
-    ).toBeUndefined();
   });
 });

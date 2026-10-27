@@ -54,15 +54,15 @@ function createNormalBaseInput(
       bubbleInstanceId: "bi_1234567890_abcdef0123456789"
     },
     handoff: {
-      senderAgent: "opencode",
+      senderAgent: "dsh",
       senderRole: "reviewer",
-      recipientAgent: "opencode",
+      recipientAgent: "dsh",
       recipientRole: "implementer",
       envelopeRound: 2,
       nextRound: 3
     },
-    reviewer: "opencode",
-    implementer: "opencode",
+    reviewer: "dsh",
+    implementer: "dsh",
     state: {
       state: "RUNNING",
       round: 2

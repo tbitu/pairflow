@@ -287,7 +287,7 @@ describeLive("live reasonix pane delivery", () => {
         process.env.PF_LIVE_BOOT_ATTEMPTS ?? "120",
         10
       );
-      const ready = await waitForAgentPaneReady("reasonix", {
+      const ready = await waitForAgentPaneReady("dsh", {
         runner,
         targetPane,
         attempts: bootAttempts,
@@ -313,9 +313,9 @@ describeLive("live reasonix pane delivery", () => {
         implementerPaneId: targetPane,
         reviewerPaneId: targetPane,
         metaReviewerPaneId: targetPane,
-        implementerAgentName: "reasonix",
-        reviewerAgentName: "reasonix",
-        metaReviewerAgentName: "reasonix",
+        implementerAgentName: "dsh",
+        reviewerAgentName: "dsh",
+        metaReviewerAgentName: "dsh",
         launchReviewerAgent: false,
         launchMetaReviewerAgent: false,
         implementerKickoffMessage: kickoffMessage
@@ -356,7 +356,7 @@ describeLive("live reasonix pane delivery", () => {
         process.env.PF_LIVE_BOOT_ATTEMPTS ?? "120",
         10
       );
-      const ready = await waitForAgentPaneReady("reasonix", {
+      const ready = await waitForAgentPaneReady("dsh", {
         runner,
         targetPane,
         attempts: bootAttempts,

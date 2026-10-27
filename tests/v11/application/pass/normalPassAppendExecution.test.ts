@@ -30,8 +30,8 @@ describe("executeNormalPassAppend", () => {
         now,
         bubbleId: "b_123",
         handoff: {
-          senderAgent: "opencode",
-          recipientAgent: "opencode",
+          senderAgent: "dsh",
+          recipientAgent: "dsh",
           senderRole: "implementer",
           recipientRole: "reviewer",
           envelopeRound: 2
@@ -89,8 +89,8 @@ describe("executeNormalPassAppend", () => {
         now: new Date("2026-03-19T12:00:00.000Z"),
         bubbleId: "b_123",
         handoff: {
-          senderAgent: "opencode",
-          recipientAgent: "opencode",
+          senderAgent: "dsh",
+          recipientAgent: "dsh",
           senderRole: "reviewer",
           recipientRole: "implementer",
           envelopeRound: 2

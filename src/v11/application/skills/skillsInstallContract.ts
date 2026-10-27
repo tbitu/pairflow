@@ -13,7 +13,7 @@ export const supportedPairflowSkillNames = [
 
 export type PairflowSkillName = (typeof supportedPairflowSkillNames)[number];
 
-export type SkillInstallTargetDir = ".opencode" | ".reasonix" | ".gemini";
+export type SkillInstallTargetDir = ".dsh" | ".opencode" | ".reasonix" | ".gemini";
 
 export type SkillsInstallStatus =
   | "planned"

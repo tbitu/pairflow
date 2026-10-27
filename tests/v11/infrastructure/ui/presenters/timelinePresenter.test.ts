@@ -17,8 +17,8 @@ function envelope(overrides: Partial<ProtocolEnvelope> = {}): ProtocolEnvelope {
     id: "env-1",
     ts: "2026-05-05T10:00:00.000Z",
     bubble_id: "b-display",
-    sender: "opencode",
-    recipient: "opencode",
+    sender: "dsh",
+    recipient: "dsh",
     type: "PASS",
     round: 1,
     payload: {
@@ -80,13 +80,13 @@ describe("timelinePresenter display DTO", () => {
       envelope({
         id: "env-opencode-sender",
         type: "TASK",
-        sender: "opencode",
+        sender: "dsh",
         recipient: "orchestrator"
       }),
       envelope({
         id: "env-reasonix-sender",
         type: "TASK",
-        sender: "reasonix",
+        sender: "dsh",
         recipient: "orchestrator"
       })
     ]);
@@ -96,8 +96,8 @@ describe("timelinePresenter display DTO", () => {
     // implementer (covered by the summary-fallback test above).
     expect(entries[0]?.display.role).toBe("reviewer");
     expect(entries[1]?.display.role).toBe("reviewer");
-    expect(entries[0]?.display.senderLabel).toBe("opencode");
-    expect(entries[1]?.display.senderLabel).toBe("reasonix");
+    expect(entries[0]?.display.senderLabel).toBe("dsh");
+    expect(entries[1]?.display.senderLabel).toBe("dsh");
   });
 
   it("maps malformed explicit role metadata to unknown without affecting sender fallback cases", () => {
@@ -253,7 +253,7 @@ describe("timelinePresenter display DTO", () => {
         id: "env-human-question",
         type: "HUMAN_QUESTION",
         sender: "human",
-        recipient: "opencode",
+        recipient: "dsh",
         payload: {
           question: "Can you proceed?"
         }
@@ -411,7 +411,7 @@ describe("timelinePresenter display DTO", () => {
       envelope({
         id: "converged-before-rerun",
         type: "CONVERGENCE",
-        sender: "opencode",
+        sender: "dsh",
         recipient: "orchestrator",
         round: 4,
         payload: {
@@ -464,7 +464,7 @@ describe("timelinePresenter display DTO", () => {
       envelope({
         id: "converged-before-meta-review",
         type: "CONVERGENCE",
-        sender: "opencode",
+        sender: "dsh",
         recipient: "orchestrator",
         round: 2,
         payload: {
@@ -508,7 +508,7 @@ describe("timelinePresenter display DTO", () => {
           summary: "Meta-review approves.",
           metadata: {
             actor: "meta-reviewer",
-            actor_agent: "opencode",
+            actor_agent: "dsh",
             latest_recommendation: "approve",
             consecutive_clean_runs: 2
           }
@@ -526,7 +526,7 @@ describe("timelinePresenter display DTO", () => {
     expect(items[1]).toMatchObject({
       id: "meta-handoff-attempt-2",
       role: "meta_reviewer",
-      senderLabel: "opencode",
+      senderLabel: "dsh",
       cleanRunTag: {
         label: "clean 1",
         tone: "success"
@@ -536,7 +536,7 @@ describe("timelinePresenter display DTO", () => {
     expect(items[2]).toMatchObject({
       id: "meta-approval",
       role: "meta_reviewer",
-      senderLabel: "opencode",
+      senderLabel: "dsh",
       cleanRunTag: null
     });
     expect(items[2]?.badges).toEqual([
@@ -817,7 +817,7 @@ describe("timelinePresenter display DTO", () => {
       round: 1,
       type: "HUMAN_QUESTION",
       sender: "human",
-      recipient: "opencode",
+      recipient: "dsh",
       payload: {
         question: "Can you proceed?",
         metadata: {
@@ -899,8 +899,8 @@ describe("timelinePresenter display DTO", () => {
             ts: "2026-05-05T10:00:00.000Z",
             round: 2,
             type: "PASS",
-            sender: "opencode",
-            recipient: "opencode",
+            sender: "dsh",
+            recipient: "dsh",
             payload: {
               message: "Remote row."
             },
@@ -928,7 +928,7 @@ describe("timelinePresenter display DTO", () => {
           envelope({
             id: "converged-before-meta-review",
             type: "CONVERGENCE",
-            sender: "opencode",
+            sender: "dsh",
             recipient: "orchestrator",
             round: 2,
             payload: {
@@ -972,7 +972,7 @@ describe("timelinePresenter display DTO", () => {
               summary: "Meta-review approves.",
               metadata: {
                 actor: "meta-reviewer",
-                actor_agent: "opencode",
+                actor_agent: "dsh",
                 latest_recommendation: "approve",
                 consecutive_clean_runs: 2
               }

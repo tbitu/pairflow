@@ -163,11 +163,11 @@ pairflow_command_profile = "external"
 reviewer_context_mode = "fresh"
 
 [defaults.agents]
-implementer = "opencode"
+implementer = "dsh"
 implementer_model = "gpt-5.2"
-reviewer = "opencode"
+reviewer = "dsh"
 reviewer_model = "opencode-sonnet-4-5"
-meta_reviewer = "opencode"
+meta_reviewer = "dsh"
 meta_reviewer_model = "gpt-5.2-mini"
 
 [defaults.role_mcp]
@@ -193,11 +193,11 @@ round_gate_applies_after = 2
       pairflow_command_profile: "external",
       reviewer_context_mode: "fresh",
       agents: {
-        implementer: "opencode",
+        implementer: "dsh",
         implementer_model: "gpt-5.2",
-        reviewer: "opencode",
+        reviewer: "dsh",
         reviewer_model: "opencode-sonnet-4-5",
-        meta_reviewer: "opencode",
+        meta_reviewer: "dsh",
         meta_reviewer_model: "gpt-5.2-mini"
       },
       role_mcp: {
@@ -220,13 +220,11 @@ round_gate_applies_after = 2
   it("parses a per-agent watchdog timeout override in repo defaults", () => {
     const parsed = parsePairflowRepoConfigToml(`
 [defaults.watchdog_timeout_minutes_by_agent]
-opencode = 120
-reasonix = 30
+dsh = 120
 `);
 
     expect(parsed.defaults?.watchdog_timeout_minutes_by_agent).toEqual({
-      opencode: 120,
-      reasonix: 30
+      dsh: 120
     });
   });
 
@@ -234,7 +232,7 @@ reasonix = 30
     expect(() =>
       parsePairflowRepoConfigToml(`
 [defaults.watchdog_timeout_minutes_by_agent]
-opencode = 0
+dsh = 0
 `)
     ).toThrow(SchemaValidationError);
   });
@@ -242,19 +240,19 @@ opencode = 0
   it("trims trailing slashes from default agent model names", () => {
     const parsed = parsePairflowRepoConfigToml(`
 [defaults.agents]
-implementer = "opencode"
+implementer = "dsh"
 implementer_model = "gpt-5.2/"
-reviewer = "opencode"
+reviewer = "dsh"
 reviewer_model = "opencode-sonnet-4-5//"
-meta_reviewer = "opencode"
+meta_reviewer = "dsh"
 meta_reviewer_model = "gpt-5.2-mini/"
 `);
     expect(parsed.defaults?.agents).toEqual({
-      implementer: "opencode",
+      implementer: "dsh",
       implementer_model: "gpt-5.2",
-      reviewer: "opencode",
+      reviewer: "dsh",
       reviewer_model: "opencode-sonnet-4-5",
-      meta_reviewer: "opencode",
+      meta_reviewer: "dsh",
       meta_reviewer_model: "gpt-5.2-mini"
     });
   });
@@ -262,13 +260,13 @@ meta_reviewer_model = "gpt-5.2-mini/"
   it("parses plan-watch runner backend selection", () => {
     const parsed = parsePairflowRepoConfigToml(`
 [plan_watch.runner]
-backend = "opencode"
+backend = "dsh"
 idle_timeout_seconds = 900
 `);
 
     expect(parsed.plan_watch).toEqual({
       runner: {
-        backend: "opencode",
+        backend: "dsh",
         idle_timeout_seconds: 900
       }
     });
@@ -350,9 +348,9 @@ severity_gate_round = 3
 pairflow_command_profile = "local"
 
 [defaults.agents]
-implementer = "opencode"
-reviewer = "opencode"
-unknown = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
+unknown = "dsh"
 
 [defaults.role_mcp]
 reviewer = "maybe"
@@ -691,11 +689,11 @@ required = []
     const parsed = parsePairflowRepoConfigToml(templateContent);
 
     expect(parsed.defaults?.base_branch).toBe("main");
-    expect(parsed.defaults?.agents?.implementer).toBe("opencode");
-    expect(parsed.defaults?.agents?.reviewer).toBe("opencode");
-    expect(parsed.defaults?.agents?.meta_reviewer).toBe("opencode");
+    expect(parsed.defaults?.agents?.implementer).toBe("dsh");
+    expect(parsed.defaults?.agents?.reviewer).toBe("dsh");
+    expect(parsed.defaults?.agents?.meta_reviewer).toBe("dsh");
     expect(parsed.defaults?.agents?.implementer_model).toBe("lmstudio/pairflow-implementer");
-    expect(parsed.defaults?.watchdog_timeout_minutes_by_agent?.opencode).toBe(120);
+    expect(parsed.defaults?.watchdog_timeout_minutes_by_agent?.dsh).toBe(120);
     expect(parsed.defaults?.review_policy?.reviewer_blocking_min_severity).toBe("P3");
     expect(parsed.validation?.required).toEqual(["lint", "typecheck"]);
     expect(parsed.validation?.meta_review_approve_required).toEqual(["test"]);

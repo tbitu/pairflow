@@ -31,9 +31,9 @@ function createDeliveryInput(recipientRole: "implementer" | "reviewer" | "meta_r
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "reasonix",
-        reviewer: "reasonix",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -51,8 +51,8 @@ function createDeliveryInput(recipientRole: "implementer" | "reviewer" | "meta_r
       id: "msg_20260403_200",
       ts: "2026-04-03T12:20:00.000Z",
       bubble_id: "b_shared_role_delivery_01",
-      sender: "reasonix",
-      recipient: "reasonix",
+      sender: "dsh",
+      recipient: "dsh",
       type: "PASS",
       round: 1,
       payload: {
@@ -148,10 +148,10 @@ describe("roleHandoffDelivery", () => {
     expect(result.result?.status).toBe("rejected");
   });
 
-  it("automatically derives StartupStrategy.UpfrontCli for a cli_arg recipient when strategy is omitted", async () => {
+  it("automatically derives StartupStrategy.UpfrontCli for a dsh (cli_arg) recipient when strategy is omitted", async () => {
     const calls: Parameters<UnifiedDeliveryOrchestrator["deliverToRole"]>[0][] = [];
     const input = createDeliveryInput("implementer");
-    input.bubbleConfig.agents.implementer = "opencode";
+    input.bubbleConfig.agents.implementer = "dsh";
 
     await executeRoleHandoffDelivery({
       deliveryInput: input,
@@ -171,31 +171,6 @@ describe("roleHandoffDelivery", () => {
 
     expect(calls).toHaveLength(1);
     expect(calls[0]?.strategy).toBe(StartupStrategy.UpfrontCli);
-  });
-
-  it("automatically derives StartupStrategy.PostReadinessTmux for a non-cli_arg recipient when strategy is omitted", async () => {
-    const calls: Parameters<UnifiedDeliveryOrchestrator["deliverToRole"]>[0][] = [];
-    const input = createDeliveryInput("implementer");
-    input.bubbleConfig.agents.implementer = "reasonix";
-
-    await executeRoleHandoffDelivery({
-      deliveryInput: input,
-      orchestrator: {
-        deliverToRole: async (callInput) => {
-          calls.push(callInput);
-          return {
-            ok: true,
-            resultCode: "delivery_ok",
-            message: "ok",
-            sessionName: "pf_bubble",
-            targetPaneIndex: 1
-          };
-        }
-      }
-    });
-
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.strategy).toBe(StartupStrategy.PostReadinessTmux);
   });
 
   it("identifies retryable error reasons correctly", () => {

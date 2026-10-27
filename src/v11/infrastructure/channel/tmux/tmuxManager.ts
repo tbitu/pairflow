@@ -217,8 +217,8 @@ function buildLaunchBubbleSessionRuntimeConfig(
     tmuxPaneSeparators: 4,
     metaReviewerCommand: input.metaReviewerCommand ?? input.reviewerCommand,
     statusPaneLabel: input.statusPaneLabel ?? buildStatusPaneLabel(input.bubbleId),
-    implementerPaneLabel: input.implementerPaneLabel ?? "[opencode/implementer]",
-    reviewerPaneLabel: input.reviewerPaneLabel ?? "[opencode/reviewer]",
+    implementerPaneLabel: input.implementerPaneLabel ?? "[dsh/implementer]",
+    reviewerPaneLabel: input.reviewerPaneLabel ?? "[dsh/reviewer]",
     metaReviewerPaneLabel:
       input.metaReviewerPaneLabel ?? "[meta-reviewer]",
     placeholderCommand: buildLaunchPanePlaceholderCommand()

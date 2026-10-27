@@ -26,7 +26,7 @@ const respawnPane = vi.fn(async (input: {
 });
 
 const nonConcurrentAgentAdapter = {
-  ...resolveAgentPaneAdapter("reasonix"),
+  ...resolveAgentPaneAdapter("dsh"),
   supportsConcurrentPanes: false
 };
 
@@ -35,7 +35,7 @@ describe("deactivateOtherRolePanes", () => {
     respawnPane.mockClear();
   });
 
-  it("does not deactivate other panes when reasonix activates (concurrent panes supported)", async () => {
+  it("does not deactivate other panes when dsh activates (concurrent panes supported)", async () => {
     const runner: TmuxRunner = (() => Promise.resolve({ exitCode: 0, stdout: "", stderr: "" })) as TmuxRunner;
     await deactivateOtherRolePanes({
       activateInput: {
@@ -43,15 +43,14 @@ describe("deactivateOtherRolePanes", () => {
         role: "implementer",
         cwd: "/ws",
         runner,
-        paneAgent: resolveAgentPaneAdapter("reasonix")
+        paneAgent: resolveAgentPaneAdapter("dsh")
       },
       topologyPaneIndexForRole,
       respawnPane,
-      configureRoleAgent: (role) =>
-        resolveAgentPaneAdapter(role === "implementer" ? "reasonix" : "opencode")
+      configureRoleAgent: () => resolveAgentPaneAdapter("dsh")
     });
 
-    // reasonix supports concurrent panes -> no deactivation
+    // dsh supports concurrent panes -> no deactivation
     expect(respawnPane).not.toHaveBeenCalled();
   });
 
@@ -103,7 +102,7 @@ describe("deactivateOtherRolePanes", () => {
         role: "implementer",
         cwd: "/ws",
         runner,
-        paneAgent: resolveAgentPaneAdapter("opencode")
+        paneAgent: resolveAgentPaneAdapter("dsh")
       },
       topologyPaneIndexForRole,
       respawnPane

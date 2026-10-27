@@ -14,14 +14,14 @@
     "envelopeType": "CONVERGENCE",
     "convergenceRecipient": "orchestrator",
     "approvalRequestEnvelopeType": "TASK",
-    "approvalRequestRecipient": "opencode",
+    "approvalRequestRecipient": "dsh",
     "approvalRequestSender": "orchestrator",
     "stateSubset": {
       "state": "RUNNING"
     },
     "deliveryCount": 1,
     "deliveryRecipients": [
-      "opencode"
+      "dsh"
     ],
     "deliveryTargetRoles": [
       "meta_reviewer"

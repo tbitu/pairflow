@@ -79,7 +79,7 @@ export function validateBubbleAgents(
   // agents; only fall back to the opencode default when no reviewer is set.
   const metaReviewer =
     metaReviewerCandidate ??
-    (isAgentName(reviewer) ? reviewer : "opencode");
+    (isAgentName(reviewer) ? reviewer : "dsh");
   if (metaReviewerCandidate !== undefined && !isAgentName(metaReviewerCandidate)) {
     errors.push({
       path: "agents.meta_reviewer",

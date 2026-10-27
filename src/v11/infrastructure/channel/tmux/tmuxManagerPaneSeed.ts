@@ -163,7 +163,7 @@ async function pasteKickoffMessage(input: {
 }): Promise<boolean> {
   const isStructuredPairflowEnvelope = input.marker !== undefined;
   const maxPasteAttempts =
-    input.marker !== undefined && (input.paneAgent.name === "reasonix" || input.startupPasteSettleMs > 0) ? 2 : 1;
+    input.marker !== undefined && input.startupPasteSettleMs > 0 ? 2 : 1;
   let confirmed = false;
   for (
     let pasteAttempt = 0;
@@ -237,7 +237,7 @@ async function sendPaneMessage(
   // accepting during pane bootstrap (see agent runtime profiles). Undefined or
   // unknown agents keep the historical opencode-default behavior.
   const paneAgent = resolveAgentPaneAdapter(agentName);
-  if (paneAgent.trustPromptHandling === "opencode") {
+  if (paneAgent.trustPromptHandling === "dsh") {
     await paneAgent.acceptTrustPrompt(runner, targetPane).catch(() => undefined);
   }
   const concreteMessage = message as string;

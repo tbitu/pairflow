@@ -28,6 +28,7 @@ COPY scripts/ ./scripts/
 COPY docs/ ./docs/
 COPY ui/ ./ui/
 COPY .claude/skills/ ./.claude/skills/
+COPY .dsh/skills/ ./.dsh/skills/
 COPY README.md ./
 
 # Build Pairflow CLI + UI and produce distribution package
@@ -77,9 +78,7 @@ ENV PATH="/home/vscode/.npm-global/bin:${PNPM_HOME}:${PATH}"
 RUN mkdir -p /home/vscode/.npm-global/bin \
              /home/vscode/.local/share/pnpm \
              /home/vscode/.npm \
-             /home/vscode/.opencode \
-             /home/vscode/.reasonix \
-             /home/vscode/.config/opencode \
+             /home/vscode/.dsh \
              /home/vscode/.gemini \
              /workspaces/.pairflow-worktrees \
              /.pairflow-worktrees \
@@ -90,8 +89,8 @@ RUN mkdir -p /home/vscode/.npm-global/bin \
 # 4. Git safe directory config for mounted workspaces
 RUN git config --system --add safe.directory "*"
 
-# 5. Install Coding Agents (Opencode & Reasonix), TypeScript tooling, and Antigravity CLI globally
-RUN npm install -g @opencode/cli@latest reasonix@latest typescript tsx \
+# 5. Install DeepSeek Harness (@deepseek-ai/dsh), TypeScript tooling, and Antigravity CLI globally
+RUN npm install -g --allow-scripts=@deepseek-ai/dsh-subprocess-local,koffi,node-pty,@google/genai,protobufjs @deepseek-ai/dsh@latest typescript tsx \
     && pnpm config set package-import-method copy --global \
     && curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin
 
@@ -102,9 +101,7 @@ RUN npm install -g /tmp/pairflow-cli.tgz \
 
 # 7. Pre-install Pairflow skills into global agent roots as vscode user
 USER vscode
-RUN pairflow skills install --skills all --target-dir .opencode --link-other --force \
-    && mkdir -p /home/vscode/.config/opencode \
-    && ln -sfn /home/vscode/.opencode/skills /home/vscode/.config/opencode/skills
+RUN pairflow skills install --skills all --target-dir .dsh --link-other --force
 USER root
 
 # 8. Copy proxy and lifecycle scripts

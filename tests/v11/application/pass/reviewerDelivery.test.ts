@@ -39,9 +39,9 @@ function createBubbleConfig(
     commit_requires_approval: true,
     attach_launcher: "auto",
     agents: {
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     },
     commands: {
       test: "pnpm test",
@@ -61,8 +61,8 @@ function createEnvelope(overrides: Partial<ProtocolEnvelope> = {}): ProtocolEnve
     id: "msg_20260319_001",
     ts: "2026-03-19T12:00:00.000Z",
     bubble_id: "b_delivery_v11_01",
-    sender: "opencode",
-    recipient: "opencode",
+    sender: "dsh",
+    recipient: "dsh",
     type: "PASS",
     round: 1,
     payload: {
@@ -422,8 +422,8 @@ describe("executePassDelivery", () => {
         reviewerBriefArtifactPath: "/tmp/unused-brief.md",
         reviewerFocusArtifactPath: "/tmp/unused-focus.json",
         envelope: createEnvelope({
-          sender: "opencode",
-          recipient: "opencode"
+          sender: "dsh",
+          recipient: "dsh"
         }),
         senderRole: "reviewer",
         recipientRole: "implementer"
@@ -800,9 +800,9 @@ describe("executePassDelivery", () => {
           ...createBubbleConfig("fresh"),
           id: "b_delivery_v11_02",
           agents: {
-            implementer: "opencode",
+            implementer: "dsh",
             reviewer: "codex" as never,
-            meta_reviewer: "opencode"
+            meta_reviewer: "dsh"
           }
         },
         sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",
@@ -857,9 +857,9 @@ describe("executePassDelivery", () => {
           ...createBubbleConfig("fresh"),
           id: "b_delivery_v11_reasonix",
           agents: {
-            implementer: "opencode",
-            reviewer: "reasonix",
-            meta_reviewer: "opencode"
+            implementer: "dsh",
+            reviewer: "dsh",
+            meta_reviewer: "dsh"
           }
         },
         sessionsPath: "/tmp/repo/.pairflow/runtime/sessions.json",

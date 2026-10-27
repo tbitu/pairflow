@@ -1,6 +1,5 @@
 export const protocolParticipants = [
-  "opencode",
-  "reasonix",
+  "dsh",
   "orchestrator",
   "human"
 ] as const;

@@ -4,18 +4,12 @@ import { seedBubbleTmuxPaneMessages, shouldSkipKickoffAfterStartup } from "../..
 
 describe("shouldSkipKickoffAfterStartup (two-paste model)", () => {
   it("does not skip the per-task kickoff when no startup prompt was submitted", () => {
-    expect(shouldSkipKickoffAfterStartup("reasonix", false)).toBe(false);
-    expect(shouldSkipKickoffAfterStartup("opencode", false)).toBe(false);
+    expect(shouldSkipKickoffAfterStartup("dsh", false)).toBe(false);
     expect(shouldSkipKickoffAfterStartup(undefined, false)).toBe(false);
   });
 
-  it("keeps delivering the kickoff for reasonix when no startup prompt was submitted", () => {
-    expect(shouldSkipKickoffAfterStartup("reasonix", false)).toBe(false);
-  });
-
   it("skips the kickoff after startup prompt submission for non-tmux_paste agents", () => {
-    expect(shouldSkipKickoffAfterStartup("reasonix", true)).toBe(true);
-    expect(shouldSkipKickoffAfterStartup("opencode", true)).toBe(true);
+    expect(shouldSkipKickoffAfterStartup("dsh", true)).toBe(true);
   });
 
   it("keeps the historical skip for unknown/undefined agents", () => {
@@ -68,7 +62,7 @@ describe("seed kickoff paste: settle window, drop recovery, loud failure", () =>
 
   function seedInput(
     fixture: SeedRunnerFixture,
-    agentName: "reasonix" | "opencode"
+    agentName: "dsh"
   ): Parameters<typeof seedBubbleTmuxPaneMessages>[0] {
     return {
       runner: fixture.runner,
@@ -120,65 +114,39 @@ describe("seed kickoff paste: settle window, drop recovery, loud failure", () =>
     await promise;
   }
 
-  it("reasonix: the first seed paste sends keystrokes once the pane is ready without artificial settle delay", async () => {
+  it("dsh: sends keystrokes once the pane is ready without artificial settle delay or duplicate paste", async () => {
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const fixture = createSeedRunner({
-      readyText: "❯",
-      markerPaneText: `${KICKOFF_MESSAGE}\n❯`
+      readyText: "┃ dsh (implementer · deepseek-official/deepseek-flash) · ask anything\n▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀\n┃ > ",
+      markerPaneText: `${KICKOFF_MESSAGE}\n┃ > `
     });
-    const promise = seedBubbleTmuxPaneMessages(seedInput(fixture, "reasonix"));
+    const promise = seedBubbleTmuxPaneMessages(seedInput(fixture, "dsh"));
 
     await vi.advanceTimersByTimeAsync(1_000);
     await Promise.resolve();
     expect(textSendCalls(fixture.calls).length).toBeGreaterThanOrEqual(1);
 
     await settleUntilResolved(promise, 5_000);
-    const allErrors = consoleSpy.mock.calls.map((call) => String(call[0])).join("\n");
-    expect(allErrors).not.toContain("KICKOFF_DELIVERY_FAILED");
-    consoleSpy.mockRestore();
-  });
-
-  it("reasonix: a paste whose marker never appears is re-sent once, then fails loud", async () => {
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const fixture = createSeedRunner({
-      // Ready composer, but the kickoff marker never lands in the pane
-      // (simulates reasonix swallowing the paste during warm-up).
-      readyText: "❯",
-      markerPaneText: "❯"
-    });
-    const promise = seedBubbleTmuxPaneMessages(seedInput(fixture, "reasonix"));
-    await settleUntilResolved(promise, 10_000);
-
-    // First paste + one recovery re-send, never more (bounded).
-    expect(textSendCalls(fixture.calls)).toHaveLength(2);
-    // Each paste submits with Enter.
-    expect(enterCalls(fixture.calls).length).toBeGreaterThanOrEqual(2);
-
-    const allErrors = consoleSpy.mock.calls.map((call) => String(call[0])).join("\n");
-    expect(allErrors).toContain("KICKOFF_DELIVERY_FAILED");
-    consoleSpy.mockRestore();
-  });
-
-  it("opencode: unchanged — no settle window and no duplicate paste", async () => {
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const fixture = createSeedRunner({
-      readyText: "Ask anything...\ntab agents",
-      markerPaneText: `${KICKOFF_MESSAGE}\n❯`
-    });
-    const promise = seedBubbleTmuxPaneMessages(seedInput(fixture, "opencode"));
-
-    // opencode has no startup settle: keystrokes go out without waiting out a
-    // 25s window (verify text is sent after only a tiny advance).
-    await vi.advanceTimersByTimeAsync(1_000);
-    await Promise.resolve();
-    expect(textSendCalls(fixture.calls).length).toBeGreaterThanOrEqual(1);
-
-    await settleUntilResolved(promise, 5_000);
-    // Marker confirmed on first paste: exactly one text send (no recovery
-    // re-send, which would be "double input" for opencode).
     expect(textSendCalls(fixture.calls)).toHaveLength(1);
     const allErrors = consoleSpy.mock.calls.map((call) => String(call[0])).join("\n");
     expect(allErrors).not.toContain("KICKOFF_DELIVERY_FAILED");
+    consoleSpy.mockRestore();
+  });
+
+  it("dsh: reports KICKOFF_DELIVERY_FAILED when marker never appears in pane", async () => {
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const fixture = createSeedRunner({
+      readyText: "┃ dsh (implementer · deepseek-official/deepseek-flash) · ask anything\n▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀\n┃ > ",
+      markerPaneText: "┃ > "
+    });
+    const promise = seedBubbleTmuxPaneMessages(seedInput(fixture, "dsh"));
+    await settleUntilResolved(promise, 10_000);
+
+    expect(textSendCalls(fixture.calls)).toHaveLength(1);
+    expect(enterCalls(fixture.calls).length).toBeGreaterThanOrEqual(1);
+
+    const allErrors = consoleSpy.mock.calls.map((call) => String(call[0])).join("\n");
+    expect(allErrors).toContain("KICKOFF_DELIVERY_FAILED");
     consoleSpy.mockRestore();
   });
 });

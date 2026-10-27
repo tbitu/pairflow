@@ -88,12 +88,12 @@ describe("buildKickoffNextState", () => {
       bubbleConfig: {
         ...created.config,
         watchdog_timeout_minutes: 30,
-        watchdog_timeout_minutes_by_agent: { opencode: 120, reasonix: 30 }
+        watchdog_timeout_minutes_by_agent: { dsh: 120 }
       },
       nowIso
     });
 
-    expect(created.config.agents.implementer).toBe("opencode");
+    expect(created.config.agents.implementer).toBe("dsh");
     expect(next.execution_context?.deadline_at).toBe(
       "2026-03-20T00:00:00.000Z"
     );
