@@ -28,6 +28,12 @@ export interface SupervisorLoopStepContext {
     promptText: string;
   }) => Promise<TurnOutcome>;
   onContextSwitched: (role: AgentRole, round: number) => Promise<void>;
+  escalateToWaitingHuman?: (input: {
+    reason: string;
+    role: AgentRole;
+    round: number;
+    outcome?: TurnOutcome | undefined;
+  }) => Promise<void>;
 }
 
 export type SupervisorLoopStepResult =
@@ -35,6 +41,92 @@ export type SupervisorLoopStepResult =
   | { action: "terminal"; outcome: TurnOutcome }
   | { action: "halt"; outcome?: TurnOutcome | undefined }
   | { action: "wait_kickoff" };
+
+function describeTurnFailure(
+  outcome: TurnOutcome,
+  role: AgentRole,
+  round: number
+): string {
+  if (outcome.kind === "PREMATURE_QUIESCENCE") {
+    return `Agent became quiescent without emitting after protocol nudges (expected role: ${role}, round ${round}).`;
+  }
+  if (outcome.kind === "EMIT_REJECTED") {
+    return `Agent emit was rejected and retries exhausted (${outcome.errorReason}).`;
+  }
+  return `Turn failed without valid handover (${outcome.kind}).`;
+}
+
+async function handleStepTurnFailure(
+  ctx: SupervisorLoopStepContext,
+  role: AgentRole,
+  round: number,
+  outcome: TurnOutcome
+): Promise<SupervisorLoopStepResult> {
+  const failureReason = describeTurnFailure(outcome, role, round);
+  await ctx.logPipeline.append({
+    bubbleId: ctx.bubbleId,
+    role,
+    round,
+    kind: "lifecycle",
+    message: `Supervisor: Turn ended without valid handover (kind=${outcome.kind}). Halting loop.`
+  });
+
+  if (ctx.escalateToWaitingHuman) {
+    await ctx.escalateToWaitingHuman({
+      reason: failureReason,
+      role,
+      round,
+      outcome
+    });
+    return {
+      action: "terminal",
+      outcome
+    };
+  }
+
+  return { action: "halt", outcome };
+}
+
+async function handleStepError(
+  ctx: SupervisorLoopStepContext,
+  err: unknown
+): Promise<SupervisorLoopStepResult> {
+  const message = err instanceof Error ? err.message : String(err);
+  await ctx.logPipeline.append({
+    bubbleId: ctx.bubbleId,
+    role: ctx.currentRole,
+    round: ctx.currentRound,
+    kind: "error",
+    message: `Supervisor loop step encountered unexpected error: ${message}`
+  });
+  const outcome: TurnOutcome = {
+    kind: "TURN_ERROR",
+    errorReason: message,
+    expectedRole: ctx.currentRole,
+    expectedRound: ctx.currentRound,
+    handoffId: "",
+    executionId: ""
+  };
+  if (ctx.escalateToWaitingHuman) {
+    try {
+      await ctx.escalateToWaitingHuman({
+        reason: `Supervisor encountered error: ${message}`,
+        role: ctx.currentRole,
+        round: ctx.currentRound
+      });
+      return {
+        action: "terminal",
+        outcome
+      };
+    } catch {
+      // Fall back to halt
+    }
+  }
+  return {
+    action: "halt",
+    outcome
+  };
+}
 
 export async function executeSupervisorLoopStep(
   ctx: SupervisorLoopStepContext,
@@ -122,33 +214,13 @@ export async function executeSupervisorLoopStep(
       return { action: "continue", outcome };
     }
 
-    await ctx.logPipeline.append({
-      bubbleId: ctx.bubbleId,
-      role: execCtx.active_role,
-      round: execCtx.round,
-      kind: "lifecycle",
-      message: `Supervisor: Turn ended without valid handover (kind=${outcome.kind}). Halting loop.`
-    });
-    return { action: "halt", outcome };
+    return await handleStepTurnFailure(
+      ctx,
+      execCtx.active_role,
+      execCtx.round,
+      outcome
+    );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    await ctx.logPipeline.append({
-      bubbleId: ctx.bubbleId,
-      role: ctx.currentRole,
-      round: ctx.currentRound,
-      kind: "error",
-      message: `Supervisor loop step encountered unexpected error: ${message}`
-    });
-    return {
-      action: "halt",
-      outcome: {
-        kind: "TURN_ERROR",
-        errorReason: message,
-        expectedRole: ctx.currentRole,
-        expectedRound: ctx.currentRound,
-        handoffId: "",
-        executionId: ""
-      }
-    };
+    return await handleStepError(ctx, err);
   }
 }

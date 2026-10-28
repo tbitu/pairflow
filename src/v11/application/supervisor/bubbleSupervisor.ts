@@ -1,18 +1,18 @@
 import { join } from "node:path";
 
-import type {
-  AgentRole,
-  BubbleAgentsConfig
-} from "../../../contracts/kernel/agentIdentity.js";
+import type { AgentRole, BubbleAgentsConfig } from "../../../contracts/kernel/agentIdentity.js";
 import type {
   AgentChannelEventEnvelope,
   AgentChannelPort,
   AgentChannelStatusEnvelope
 } from "../../ports/agentChannel.js";
 import type { BubbleLogPipelinePort } from "../../ports/bubbleLogging.js";
-import type { ReadStateSnapshotPort } from "../../ports/stateSnapshots.js";
-import type { ReadTranscriptEnvelopesPort } from "../../ports/transcript.js";
+import type { ReadStateSnapshotPort, WriteStateSnapshotPort } from "../../ports/stateSnapshots.js";
+import type { AppendProtocolEnvelopePort, ReadTranscriptEnvelopesPort } from "../../ports/transcript.js";
+import type { EmitBubbleNotificationPort } from "../../ports/notifications.js";
+import type { BubbleConfig } from "../../shared/config/bubbleConfigTypes.js";
 import type { DshModelSelection } from "../../shared/command/agentCommand.js";
+import { executeSupervisorEscalationMutation } from "./mutation/supervisorEscalationMutation.js";
 
 const fallbackReadTranscriptEnvelopes: ReadTranscriptEnvelopesPort = () => Promise.resolve([]);
 import {
@@ -55,12 +55,16 @@ export class BubbleSupervisor {
   private readonly patchFilePath?: string | undefined;
   private readonly agentsConfig?: BubbleAgentsConfig | undefined;
   private readonly roleModels?: Partial<Record<AgentRole, string>> | undefined;
+  private readonly bubbleConfig?: BubbleConfig | undefined;
 
   private channel: AgentChannelPort;
   private logPipeline: BubbleLogPipelinePort;
   private settlementInspector: TurnSettlementInspector;
   private readStateSnapshot: ReadStateSnapshotPort;
   private readTranscriptEnvelopes: ReadTranscriptEnvelopesPort;
+  private writeStateSnapshot?: WriteStateSnapshotPort | undefined;
+  private appendProtocolEnvelope?: AppendProtocolEnvelopePort | undefined;
+  private emitNotification?: EmitBubbleNotificationPort | undefined;
 
   private currentRole: AgentRole = "implementer";
   private currentRound = 1;
@@ -92,6 +96,10 @@ export class BubbleSupervisor {
       });
     this.readTranscriptEnvelopes =
       options.readTranscriptEnvelopes ?? fallbackReadTranscriptEnvelopes;
+    this.writeStateSnapshot = options.writeStateSnapshot;
+    this.appendProtocolEnvelope = options.appendProtocolEnvelope;
+    this.emitNotification = options.emitNotification;
+    this.bubbleConfig = options.bubbleConfig;
     this.settlementInspector =
       options.settlementInspector
       ?? new TurnSettlementInspector({
@@ -195,6 +203,9 @@ export class BubbleSupervisor {
         this.currentRole = role;
         this.currentRound = round;
         await this.writeHeartbeat();
+      },
+      escalateToWaitingHuman: async (input) => {
+        await this.escalateToWaitingHuman(input);
       }
     };
 
@@ -441,6 +452,27 @@ export class BubbleSupervisor {
       step: this.currentStep,
       isRunning: this.isRunning
     };
+  }
+
+  async escalateToWaitingHuman(input: {
+    reason: string;
+    role: AgentRole;
+    round: number;
+    outcome?: TurnOutcome | undefined;
+  }): Promise<void> {
+    await executeSupervisorEscalationMutation({
+      bubbleId: this.bubbleId,
+      repoPath: this.repoPath,
+      role: input.role,
+      round: input.round,
+      reason: input.reason,
+      bubbleConfig: this.bubbleConfig,
+      readStateSnapshot: this.readStateSnapshot,
+      writeStateSnapshot: this.writeStateSnapshot,
+      appendProtocolEnvelope: this.appendProtocolEnvelope,
+      emitNotification: this.emitNotification,
+      logPipeline: this.logPipeline
+    });
   }
 
   private resolveModelForRole(role: AgentRole): DshModelSelection {

@@ -6,8 +6,12 @@ import { DshSdkChannel } from "../../infrastructure/channel/jsonrpc/dshSdkChanne
 import { BubbleLogPipeline } from "../../infrastructure/logging/bubbleLogPipeline.js";
 import { BubbleSupervisor } from "../../application/supervisor/bubbleSupervisor.js";
 import { resolveBubbleById } from "../../infrastructure/executor/workspace/bubbleLookup.js";
-import { readStateSnapshot } from "../../infrastructure/state/stateStore.js";
-import { readTranscriptEnvelopes } from "../../infrastructure/artifact/transcript/transcriptStore.js";
+import { readStateSnapshot, writeStateSnapshot } from "../../infrastructure/state/stateStore.js";
+import {
+  appendProtocolEnvelope,
+  readTranscriptEnvelopes
+} from "../../infrastructure/artifact/transcript/transcriptStore.js";
+import { emitBubbleNotification } from "../../infrastructure/channel/notifications.js";
 import {
   buildDshCordisPatchYaml,
   resolveDshModelSelection
@@ -98,7 +102,11 @@ export function createBubbleSupervisor(
     model: options.model,
     patchFilePath,
     agentsConfig,
+    bubbleConfig,
     readStateSnapshot,
-    readTranscriptEnvelopes
+    readTranscriptEnvelopes,
+    writeStateSnapshot,
+    appendProtocolEnvelope,
+    emitNotification: emitBubbleNotification
   });
 }

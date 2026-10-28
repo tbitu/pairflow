@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+
 import type { AgentName, AgentRole } from "../../../contracts/kernel/agentIdentity.js";
 import type {
   PairflowCommandProfile,
@@ -94,6 +96,68 @@ export function resolveDshModelSelection(model?: string): DshModelSelection {
   };
 }
 
+interface LocalModelInfoItem {
+  meta?: { n_ctx?: number };
+  context_length?: number;
+  context_window?: number;
+}
+
+interface LocalModelsResponse {
+  data?: LocalModelInfoItem[];
+  models?: LocalModelInfoItem[];
+}
+
+function resolveLocalContextWindow(
+  explicit?: number,
+  baseUrl?: string
+): number {
+  if (explicit !== undefined && Number.isInteger(explicit) && explicit > 0) {
+    return explicit;
+  }
+  const envVal =
+    process.env.PAIRFLOW_LOCAL_CONTEXT_WINDOW ??
+    process.env.LOCAL_LLM_CONTEXT_WINDOW;
+  if (envVal !== undefined) {
+    const parsed = parseInt(envVal.trim(), 10);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+  if (baseUrl) {
+    try {
+      const cleanUrl = baseUrl.replace(/\/+$/, "");
+      const res = spawnSync("curl", ["-s", "--max-time", "1", `${cleanUrl}/models`], {
+        encoding: "utf8"
+      });
+      if (res.status === 0 && res.stdout) {
+        const json = JSON.parse(res.stdout) as LocalModelsResponse;
+        const list = Array.isArray(json.data)
+          ? json.data
+          : Array.isArray(json.models)
+            ? json.models
+            : [];
+        for (const item of list) {
+          const nCtx =
+            item.meta?.n_ctx ??
+            item.context_length ??
+            item.context_window;
+          if (typeof nCtx === "number" && nCtx > 0) {
+            return nCtx;
+          }
+        }
+      }
+    } catch {
+      // Ignored
+    }
+  }
+  return 196608;
+}
+
+export interface DshCordisPatchOptions {
+  contextWindow?: number | undefined;
+  baseUrl?: string | undefined;
+}
+
 /**
  * Build the Cordis patch YAML overlay passed via `dsh --profile headless --patch <path>`.
  * Configures `agent-default-model` for either `deepseek-official` (`deepseek-flash`) or
@@ -101,7 +165,8 @@ export function resolveDshModelSelection(model?: string): DshModelSelection {
  * and extends `bash-sandbox` timeout to 600s for build/test runs.
  */
 export function buildDshCordisPatchYaml(
-  models?: string | readonly string[]
+  models?: string | readonly string[],
+  options?: DshCordisPatchOptions
 ): string {
   const modelList: string[] =
     typeof models === "string"
@@ -131,7 +196,14 @@ export function buildDshCordisPatchYaml(
     localModelIds.add("pairflow-local");
   }
   const lmStudioBaseUrl =
-    process.env.LMSTUDIO_BASE_URL ?? "http://127.0.0.1:1235/v1";
+    options?.baseUrl ??
+    process.env.LMSTUDIO_BASE_URL ??
+    "http://127.0.0.1:1235/v1";
+
+  const contextWindow = resolveLocalContextWindow(
+    options?.contextWindow,
+    lmStudioBaseUrl
+  );
 
   return [
     "- id: agent-default-model",
@@ -152,7 +224,21 @@ export function buildDshCordisPatchYaml(
     ...Array.from(localModelIds).flatMap((id) => [
       `          - id: ${JSON.stringify(id)}`,
       `            name: ${JSON.stringify(id)}`,
-      "            contextWindow: 262144"
+      `            contextWindow: ${contextWindow}`
+    ]),
+    "- id: compaction-basic",
+    "  config:",
+    "    auto: true",
+    "    thresholdRatio: 0.85",
+    "    headroomTokens: 4096",
+    "    retainRatio: 0.16",
+    "    modelPolicies:",
+    ...Array.from(localModelIds).flatMap((id) => [
+      '      - provider: "lmstudio"',
+      `        model: ${JSON.stringify(id)}`,
+      "        thresholdRatio: 0.85",
+      "        headroomTokens: 4096",
+      "        retainRatio: 0.16"
     ]),
     "- id: bash-sandbox",
     "  config:",

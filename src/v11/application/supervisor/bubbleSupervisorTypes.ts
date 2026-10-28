@@ -5,8 +5,16 @@ import type {
 import { resolveRoleModel } from "../../../contracts/kernel/agentIdentity.js";
 import type { AgentChannelPort } from "../../ports/agentChannel.js";
 import type { BubbleLogPipelinePort } from "../../ports/bubbleLogging.js";
-import type { ReadStateSnapshotPort } from "../../ports/stateSnapshots.js";
-import type { ReadTranscriptEnvelopesPort } from "../../ports/transcript.js";
+import type {
+  ReadStateSnapshotPort,
+  WriteStateSnapshotPort
+} from "../../ports/stateSnapshots.js";
+import type {
+  AppendProtocolEnvelopePort,
+  ReadTranscriptEnvelopesPort
+} from "../../ports/transcript.js";
+import type { EmitBubbleNotificationPort } from "../../ports/notifications.js";
+import type { BubbleConfig } from "../../shared/config/bubbleConfigTypes.js";
 import {
   resolveDshModelSelection,
   type DshModelSelection
@@ -40,10 +48,14 @@ export interface BubbleSupervisorOptions {
   model?: string | undefined;
   patchFilePath?: string | undefined;
   agentsConfig?: BubbleAgentsConfig | undefined;
+  bubbleConfig?: BubbleConfig | undefined;
   roleModels?: Partial<Record<AgentRole, string>> | undefined;
   settlementInspector?: TurnSettlementInspector | undefined;
   readStateSnapshot?: ReadStateSnapshotPort | undefined;
   readTranscriptEnvelopes?: ReadTranscriptEnvelopesPort | undefined;
+  writeStateSnapshot?: WriteStateSnapshotPort | undefined;
+  appendProtocolEnvelope?: AppendProtocolEnvelopePort | undefined;
+  emitNotification?: EmitBubbleNotificationPort | undefined;
 }
 
 export function resolveSupervisorRoleModel(input: {
