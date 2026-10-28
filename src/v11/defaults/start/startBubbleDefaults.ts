@@ -50,7 +50,7 @@ import {
 import {
   resolveReviewerTestExecutionDirective
 } from "../reviewer/reviewerTestEvidenceDefaults.js";
-const runTmux = () => Promise.resolve({ stdout: "", stderr: "", exitCode: 0 });
+const runTmux = () => Promise.resolve({ stdout: "", stderr: "", exitCode: 1 });
 import {
   inspectStateSnapshot,
   readStateSnapshot
