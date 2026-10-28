@@ -238,32 +238,32 @@ The transition to headless JSON-RPC strictly preserves the core Pairflow operati
 ## 8. Implementation Roadmap
 
 ### Phase 1: Direct Agent Channel (`DshSdkChannel`)
-- [ ] Implement `JsonRpcStdioClient` in `src/v11/infrastructure/channel/jsonrpc/`.
-- [ ] Implement `DshSdkChannel` implementing `AgentChannelPort`:
+- [x] Implement `JsonRpcStdioClient` in `src/v11/infrastructure/channel/jsonrpc/`.
+- [x] Implement `DshSdkChannel` implementing `AgentChannelPort`:
   - Spawns `dsh --profile sdk` child process.
   - Handles `initialize`, `session/prompt`, `session/wait`, `shutdown`.
   - Captures `session.event` and `session.status`.
-- [ ] Add unit tests verifying prompt dispatch, status tracking, and error recovery.
+- [x] Add unit tests verifying prompt dispatch, status tracking, and error recovery.
 
 ### Phase 2: Logging & Journald Pipeline
-- [ ] Implement `BubbleLogPipeline` in `src/v11/infrastructure/logging/`:
+- [x] Implement `BubbleLogPipeline` in `src/v11/infrastructure/logging/`:
   - Writes structured `.pairflow/bubbles/<id>/logs/<role>.ndjson`.
   - Routes formatted log events to `journald` via `systemd-cat` (with graceful fallback to file-only if `journald` is unavailable).
-- [ ] Verify journal output formatting and custom tag identifiers.
+- [x] Verify journal output formatting and custom tag identifiers.
 
 ### Phase 3: Headless Bubble Supervisor
-- [ ] Create `BubbleSupervisor` orchestrator replacing tmux session managers.
-- [ ] Wire role transitions (Implementer $\rightarrow$ Reviewer $\rightarrow$ Implementer) using `DshSdkChannel`.
-- [ ] Adapt watchdog to monitor supervisor heartbeats rather than terminal pane activity.
+- [x] Create `BubbleSupervisor` orchestrator replacing tmux session managers.
+- [x] Wire role transitions (Implementer $\rightarrow$ Reviewer $\rightarrow$ Implementer) using `DshSdkChannel`.
+- [x] Adapt watchdog to monitor supervisor heartbeats rather than terminal pane activity.
 
 ### Phase 4: Observability CLI Commands
-- [ ] Implement `pairflow bubble logs`:
+- [x] Implement `pairflow bubble logs`:
   - Flag parsing (`-f`, `--role`, `--round`, `--tools-only`).
   - Terminal formatting with color-coded thoughts, tool executions, and emits.
-- [ ] Enhance `pairflow bubble status --watch`:
+- [x] Enhance `pairflow bubble status --watch`:
   - Real-time ANSI dashboard showing step count, elapsed time, watchdog timer, and recent actions.
 
 ### Phase 5: Cleanup & Deprecation
-- [ ] Remove `pane-driver.mjs` and unused tmux scraping utilities.
-- [ ] Decouple tmux delivery behind a legacy feature flag (`--channel tmux`).
-- [ ] Verify full CI test suite: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm fitness:check:ci`.
+- [x] Remove `pane-driver.mjs` and unused tmux scraping utilities.
+- [x] Decouple tmux delivery behind a legacy feature flag (`--channel tmux`).
+- [x] Verify full CI test suite: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm fitness:check:ci`.

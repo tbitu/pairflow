@@ -19,6 +19,9 @@ import {
   type KickoffBubbleDependencies,
   type KickoffBubbleResult
 } from "./kickoffBubble.js";
+import {
+  isSupervisorRunning
+} from "../supervisor/supervisorProcessUtils.js";
 
 export interface BubbleKickoffCommandOptions {
   id: string;
@@ -45,6 +48,12 @@ export interface BubbleKickoffCommandDependencies {
   kickoffBubble?: typeof kickoffBubble;
   emitDeliveryNotificationAck?: KickoffBubbleDependencies["emitDeliveryNotificationAck"];
   writeStderr?: (message: string) => void;
+  isSupervisorRunning?: (baseDir: string, bubbleId: string) => Promise<boolean>;
+  launchSupervisor?: (
+    bubbleId: string,
+    worktreePath: string,
+    repoPath?: string
+  ) => Promise<void>;
 }
 
 export function getBubbleKickoffHelpText(): string {
@@ -135,6 +144,18 @@ export async function runBubbleKickoffCommand(
       `${result.reason_code ?? IDEATION_KICKOFF_TASK_INVALID}: bubble kickoff rejected for ${result.bubble_id}.`
     );
   }
+
+  const checkSupervisor =
+    dependencies.isSupervisorRunning ?? isSupervisorRunning;
+  const running = await checkSupervisor(resolved.repoPath, options.id);
+  if (!running && dependencies.launchSupervisor !== undefined) {
+    await dependencies.launchSupervisor(
+      options.id,
+      resolved.bubblePaths.worktreePath,
+      resolved.repoPath
+    );
+  }
+
   return result;
 }
 

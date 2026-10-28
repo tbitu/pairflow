@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deactivateOtherRolePanes } from "../../../../src/v11/shared/channel/rolePaneLifecycle.js";
-import { resolveAgentPaneAdapter } from "../../../../src/v11/infrastructure/channel/tmux/agentPaneAdapters.js";
+import { createDummyAgentPaneAdapter } from "../../../../src/v11/infrastructure/channel/headless/headlessDelivery.js";
+const resolveAgentPaneAdapter = (name?: string) => {
+  void name;
+  return createDummyAgentPaneAdapter("dsh");
+};
 import type { AgentRole } from "../../../../src/contracts/kernel/agentIdentity.js";
 import type { TmuxRunner } from "../../../../src/v11/ports/tmuxSessions.js";
 
@@ -26,7 +30,7 @@ const respawnPane = vi.fn(async (input: {
 });
 
 const nonConcurrentAgentAdapter = {
-  ...resolveAgentPaneAdapter("dsh"),
+  ...createDummyAgentPaneAdapter("dsh"),
   supportsConcurrentPanes: false
 };
 

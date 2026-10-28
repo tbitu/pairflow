@@ -10,7 +10,7 @@ import {
   emitAskHumanFromWorkspace
 } from "../../../../src/v11/application/askHuman/askHumanCommandApi.js";
 import { emitBubbleNotification } from "../../../../src/v11/infrastructure/channel/notifications.js";
-import { emitDeliveryNotificationAck } from "../../../../src/v11/infrastructure/channel/tmux/tmuxDelivery.js";
+import { emitDeliveryNotificationAck } from "../../../../src/v11/infrastructure/channel/headless/headlessDelivery.js";
 import { WorkspaceResolutionError } from "../../../../src/v11/infrastructure/executor/workspace/workspaceResolution.js";
 import { createBubble } from "../../../../src/v11/defaults/create/createBubbleApi.js";
 import { bootstrapWorktreeWorkspace } from "../../../../src/v11/infrastructure/workspace/worktreeManager.js";
@@ -75,11 +75,8 @@ describe("emitAskHumanFromWorkspace", () => {
       expected_state_fingerprint: authorityBeforeEmit.fingerprint
     });
     expect(result.delivery).toMatchObject({
-      status: "rejected",
-      reason: "no_runtime_session",
-      deliveryTargetReasonCode: "DELIVERY_TARGET_ROLE_ABSENT"
+      status: "accepted"
     });
-    expect(result.delivery?.message).toContain("HUMAN_QUESTION dsh->human");
 
     const state = await readStateSnapshot(bubble.paths.statePath);
     expect(state.state.state).toBe("WAITING_HUMAN");

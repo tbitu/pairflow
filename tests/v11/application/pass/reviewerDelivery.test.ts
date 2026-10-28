@@ -18,7 +18,7 @@ import {
 } from "../../../../src/v11/infrastructure/artifact/reviewer/reviewerBriefArtifacts.js";
 import {
   resolveDeliveryMessageRef
-} from "../../../../src/v11/infrastructure/channel/tmux/tmuxDelivery.js";
+} from "../../../../src/v11/infrastructure/channel/headless/headlessDelivery.js";
 
 function createBubbleConfig(
   reviewerContextMode: BubbleConfig["reviewer_context_mode"] = "persistent"

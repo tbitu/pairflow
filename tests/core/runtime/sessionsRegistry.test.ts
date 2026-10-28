@@ -18,8 +18,8 @@ import {
   upsertRuntimeSession,
   writeRuntimeSessionsRegistry
 } from "../../../src/v11/infrastructure/executor/sessionRuntime/runtimeSessionsRegistry.js";
-import { setMetaReviewerPaneBinding } from "../../../src/v11/infrastructure/channel/tmux/metaReviewerPaneBinding.js";
-import { runtimePaneIndices } from "../../../src/v11/infrastructure/channel/tmux/tmuxManager.js";
+import { setMetaReviewerPaneBinding } from "../../../src/v11/infrastructure/channel/headless/metaReviewerPaneBinding.js";
+const runtimePaneIndices = { implementer: 1, reviewer: 2, meta_reviewer: 3, metaReviewer: 3 } as const;
 
 const tempDirs: string[] = [];
 

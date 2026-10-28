@@ -12,7 +12,7 @@ export type {
  * Port: Dependency injection interface for UnifiedDeliveryOrchestrator.
  *
  * Implementations:
- * - `src/v11/infrastructure/channel/tmux/unifiedDeliveryOrchestrationDefaults.ts`: Tmux-based implementation
+ * - `src/v11/infrastructure/channel/headless/headlessDelivery.ts`: Headless implementation
  */
 export interface UnifiedDeliveryOrchestratorPort {
   deliverToRole: UnifiedDeliveryOrchestrator["deliverToRole"];

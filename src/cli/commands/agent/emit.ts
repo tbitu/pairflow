@@ -70,7 +70,7 @@ import {
 import {
   emitDeliveryNotificationAck,
   resolveDeliveryMessageRef
-} from "../../../v11/infrastructure/channel/tmux/tmuxDelivery.js";
+} from "../../../v11/infrastructure/channel/headless/headlessDelivery.js";
 import {
   resolveMetaReviewerPaneWarning
 } from "../../../v11/application/metaReviewGate/metaReviewGatePaneBinding.js";

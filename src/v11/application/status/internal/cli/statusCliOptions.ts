@@ -5,6 +5,7 @@ export interface BubbleStatusCommandOptions {
   repo?: string;
   json: boolean;
   table: boolean;
+  watch?: boolean;
   help: false;
 }
 
@@ -19,13 +20,14 @@ export type ParsedBubbleStatusCommandOptions =
 export function getBubbleStatusHelpText(): string {
   return [
     "Usage:",
-    "  pairflow bubble status --id <id> [--repo <path>] [--json] [--table]",
+    "  pairflow bubble status --id <id> [--repo <path>] [--json] [--table] [--watch]",
     "",
     "Options:",
     "  --id <id>             Bubble id",
     "  --repo <path>         Optional repository path (defaults to cwd ancestry lookup)",
     "  --json                Print structured JSON output",
     "  --table               Print compact table output (default)",
+    "  -w, --watch           Watch bubble status in real time",
     "  -h, --help            Show this help"
   ].join("\n");
 }
@@ -47,6 +49,10 @@ export function parseBubbleStatusCommandOptions(
       },
       table: {
         type: "boolean"
+      },
+      watch: {
+        type: "boolean",
+        short: "w"
       },
       help: {
         type: "boolean",
@@ -73,6 +79,7 @@ export function parseBubbleStatusCommandOptions(
     ...(parsed.values.repo !== undefined ? { repo: parsed.values.repo } : {}),
     json: parsed.values.json ?? false,
     table: parsed.values.table ?? false,
+    watch: parsed.values.watch ?? false,
     help: false
   };
 }

@@ -44,7 +44,9 @@ describe("agentRuntimeProfiles", () => {
       "  ⣾ working · dsh (deepseek-official/deepseek-flash) · esc interrupt",
       "  ⣾ working (step 2) · dsh (lmstudio/pairflow-implementer) · esc interrupt",
       "  ⣾ working · dsh (deepseek-official/deepseek-flash) · esc again to interrupt",
-      "esc interrupt"
+      "esc interrupt",
+      "dsh: reasoning:\nChecking bubble status...",
+      "dsh: thinking:\nAnalyzing changes..."
     ];
 
     for (const sample of samples) {

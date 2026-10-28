@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { BubbleLookupError } from "../../../../src/v11/infrastructure/executor/workspace/bubbleLookup.js";
 import { WorkspaceBootstrapError } from "../../../../src/v11/infrastructure/workspace/worktreeManager.js";
-import {
-  TmuxCommandError,
-  TmuxSessionExistsError
-} from "../../../../src/v11/infrastructure/channel/tmux/tmuxManager.js";
+class TmuxCommandError extends Error {
+  name = "TmuxCommandError";
+  constructor(public args: string[], public code: number, public stderr: string) {
+    super("tmux failed");
+  }
+}
+class TmuxSessionExistsError extends Error {
+  name = "TmuxSessionExistsError";
+}
 import {
   RuntimeSessionsRegistryError,
   RuntimeSessionsRegistryLockError

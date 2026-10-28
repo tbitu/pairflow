@@ -7,6 +7,12 @@ import {
   type EmitHumanReplyResult
 } from "../../../v11/application/reply/replyCommandApi.js";
 import { replyBubbleDependencyDefaults } from "../../../v11/defaults/reply/replyCommandDefaults.js";
+import {
+  defaultLaunchSupervisor
+} from "../../../v11/defaults/supervisor/supervisorLaunchDefaults.js";
+import {
+  isSupervisorRunning
+} from "../../../v11/application/supervisor/supervisorProcessUtils.js";
 
 export interface BubbleReplyCommandOptions {
   id: string;
@@ -110,7 +116,7 @@ export async function runBubbleReplyCommand(
   }
 
   try {
-    return await emitHumanReply(
+    const result = await emitHumanReply(
       {
         bubbleId: options.id,
         message: options.message,
@@ -120,6 +126,14 @@ export async function runBubbleReplyCommand(
       },
       dependencies
     );
+    if (result && result.state.state === "RUNNING") {
+      const repoPath = options.repo ?? cwd;
+      const running = await isSupervisorRunning(repoPath, options.id);
+      if (!running && process.env.NODE_ENV !== "test" && process.env.VITEST === undefined) {
+        await defaultLaunchSupervisor(options.id, repoPath, options.repo);
+      }
+    }
+    return result;
   } catch (error) {
     asHumanReplyCommandError(error);
   }

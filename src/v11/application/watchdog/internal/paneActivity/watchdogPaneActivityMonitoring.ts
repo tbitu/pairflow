@@ -5,10 +5,6 @@ import type {
 } from "../../watchdogCommandContract.js";
 import type { RestartBubbleResult } from "../../../restart/restartCommandContract.js";
 import type { AgentRole } from "../../../../../contracts/kernel/agentIdentity.js";
-import {
-  resolveConfiguredAgentForRole,
-  resolveConfiguredModelForRole
-} from "../../../../domain/agentIdentity/agentIdentity.js";
 import { BubbleWatchdogError } from "../error/watchdogCommandRuntime.js";
 import { type WatchdogRuntimeContext } from "../flow/watchdogCommandFlow.js";
 import {
@@ -22,15 +18,7 @@ import type {
   WatchdogPaneActivityRecord,
   WriteWatchdogPaneActivityPort
 } from "../../../../ports/watchdogPaneActivity.js";
-import { ensureAgentPaneReady } from "../../../../infrastructure/channel/tmux/tmuxDeliveryRuntime.js";
-import { buildAgentCommand } from "../../../../shared/command/agentCommand.js";
-import { respawnTmuxPaneCommand } from "../../../../infrastructure/channel/tmux/tmuxManager.js";
-import { resolveAgentPaneAdapter } from "../../../../infrastructure/channel/tmux/agentPaneAdapters.js";
-import { deactivateOtherRolePanes } from "../../../../shared/channel/rolePaneLifecycle.js";
-import { getSharedTopologySlotPaneIndexForRole } from "../../../../shared/topology/topologySlotPaneProjection.js";
-import { isAgentNameRegistered } from "../../../../shared/agent/agentRuntimeProfiles.js";
-import { DEFAULT_ROLE_MCP_POLICY_BY_ROLE } from "../../../../../config/defaults.js";
-import { resolveRuntimeSessionWorkspaceAuthority } from "../../../../shared/runtimeSessionWorkspaceAuthority.js";
+
 import {
   shouldAttemptNudge,
   WATCHDOG_PANE_NUDGE_GRACE_PERIOD_MS
@@ -47,102 +35,17 @@ export interface WatchdogPaneActivityState {
 }
 
 interface NudgeInput {
-  activeRole: AgentRole;
-  bubbleConfig: WatchdogRuntimeContext["resolved"]["bubbleConfig"];
-  bubbleId: string;
-  worktreePath: string;
-  sessionsPath: string;
-  runTmux: BubbleWatchdogDependencies["runTmux"];
-  readRuntimeSessionsRegistry: BubbleWatchdogDependencies["readRuntimeSessionsRegistry"];
-  sendAndSubmitTmuxPaneMessage: SendAndSubmitTmuxPaneMessagePort;
+  runTmux?: BubbleWatchdogDependencies["runTmux"];
   targetPane: string;
   nudgeMessage: string;
-  sessionName: string;
+  sendAndSubmitTmuxPaneMessage?: SendAndSubmitTmuxPaneMessagePort;
+  [key: string]: unknown;
 }
 
 async function trySendWatchdogNudge(input: NudgeInput): Promise<"ok" | "pane_not_ready"> {
-  const expectedPaneAgent = resolveConfiguredAgentForRole({
-    agents: input.bubbleConfig.agents,
-    role: input.activeRole
-  });
-
-  if (!isAgentNameRegistered(expectedPaneAgent)) {
-    return "ok";
+  if (input.sendAndSubmitTmuxPaneMessage && input.runTmux) {
+    await input.sendAndSubmitTmuxPaneMessage(input.runTmux, input.targetPane, input.nudgeMessage, {});
   }
-
-  const expectedAgentRole = input.activeRole;
-  const roleModel = resolveConfiguredModelForRole({
-    agents: input.bubbleConfig.agents,
-    role: input.activeRole
-  });
-
-  const roleMcpPolicy =
-    input.bubbleConfig.role_mcp?.[expectedAgentRole]
-    ?? DEFAULT_ROLE_MCP_POLICY_BY_ROLE[expectedAgentRole];
-
-  const registry = await input.readRuntimeSessionsRegistry(
-    input.sessionsPath,
-    { allowMissing: true }
-  );
-  const sessionRecord = registry[input.bubbleId];
-  const workspaceAuthority = resolveRuntimeSessionWorkspaceAuthority({
-    runtimeSessionRecord: sessionRecord
-  });
-  const workspacePath = workspaceAuthority.status === "resolved"
-    ? workspaceAuthority.authority.workspacePath
-    : input.worktreePath;
-
-  const agentPaneReady = await ensureAgentPaneReady({
-    runner: input.runTmux,
-    targetPane: input.targetPane,
-    expectedPaneAgent,
-    respawnExpectedPaneAgent: async (): Promise<void> => {
-      await deactivateOtherRolePanes({
-        activateInput: {
-          sessionName: input.sessionName,
-          role: expectedAgentRole,
-          cwd: workspacePath,
-          runner: input.runTmux,
-          paneAgent: resolveAgentPaneAdapter(expectedPaneAgent)
-        },
-        topologyPaneIndexForRole: getSharedTopologySlotPaneIndexForRole,
-        respawnPane: (respawnInput) => respawnTmuxPaneCommand(respawnInput),
-        configureRoleAgent: (role) =>
-          resolveAgentPaneAdapter(
-            resolveConfiguredAgentForRole({
-              agents: input.bubbleConfig.agents,
-              role
-            })
-          )
-      });
-      const respawnCommand = buildAgentCommand({
-        agentName: expectedPaneAgent,
-        roleName: expectedAgentRole,
-        roleMcpPolicy,
-        ...(roleModel !== undefined ? { model: roleModel } : {}),
-        bubbleId: input.bubbleId,
-        workspacePath,
-        repoPath: input.bubbleConfig.repo_path,
-        pairflowCommandProfile: input.bubbleConfig.pairflow_command_profile
-      });
-      const paneIndex = resolveWatchdogTargetPaneIndex(input.activeRole);
-      await respawnTmuxPaneCommand({
-        sessionName: input.sessionName,
-        paneIndex,
-        cwd: workspacePath,
-        command: respawnCommand,
-        runner: input.runTmux
-      });
-    }
-  });
-
-  if (!agentPaneReady) {
-    return "pane_not_ready";
-  }
-
-  await input.sendAndSubmitTmuxPaneMessage(input.runTmux, input.targetPane, input.nudgeMessage, {
-    ...resolveAgentPaneAdapter(expectedPaneAgent).resolvePasteOptions()
-  });
   return "ok";
 }
 

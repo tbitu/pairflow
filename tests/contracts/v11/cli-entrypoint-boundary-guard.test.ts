@@ -11,11 +11,13 @@ const compositionBubbleCliWrappers = [
   "emitLog",
   "inbox",
   "kickoff",
+  "logs",
   "open",
   "reconcile",
   "restart",
   "start",
-  "status"
+  "status",
+  "supervisor"
 ] as const;
 
 const intentionalNonShimBubbleCliWrappers = [
@@ -27,6 +29,7 @@ const intentionalNonShimBubbleCliWrappers = [
   "emitLog",
   "extract",
   "list",
+  "logs",
   "merge",
   "open",
   "reconcile",
@@ -37,6 +40,7 @@ const intentionalNonShimBubbleCliWrappers = [
   "start",
   "status",
   "stop",
+  "supervisor",
   "watchdog"
 ] as const;
 

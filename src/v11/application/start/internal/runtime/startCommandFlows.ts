@@ -1,16 +1,11 @@
 import { resolveIdeationMetadata } from "../../../../domain/ideation/ideationMetadata.js";
 import {
-  launchFreshTmuxSession,
-  launchResumeTmuxSession
-} from "./startCommandTmuxLaunch.js";
-import {
   resolveFreshLaunchWorkspace,
   resolveResumeLaunchWorkspace
 } from "./startCommandLaunchWorkspace.js";
 import type { BubbleStateSnapshot } from "../../../../domain/state/snapshot/bubbleStateSnapshot.js";
 import type { ResolvedStartBubbleDependencies } from "../../startCommandOrchestration.js";
 import type { StartExecutionContext } from "./startCommandContext.js";
-import { prepareResumeLaunchInput } from "../prompts/startCommandResumeFlowPreparation.js";
 import {
   executeStartPreparingMutation,
   executeStartResumeMutation,
@@ -198,13 +193,6 @@ export async function runFreshStartFlow(input: {
     ideationMetadata.taskPending &&
     ideationMetadata.parseWarning === undefined;
 
-  const tmux = await launchFreshTmuxSession({
-    context: input.context,
-    deps: input.deps,
-    ideationPending,
-    launchWorkspacePath: launchWorkspace.workspacePath
-  });
-
   const written = await executeStartRunningMutation({
     statePath: input.context.resolved.bubblePaths.statePath,
     preparingState: preparingWritten.state,
@@ -223,7 +211,7 @@ export async function runFreshStartFlow(input: {
 
   return {
     written,
-    tmuxSessionName: tmux.sessionName,
+    tmuxSessionName: "",
     executionTarget: "local",
     runtimeWorkspacePath: launchWorkspace.workspacePath
   };
@@ -242,27 +230,6 @@ export async function runResumeStartFlow(input: {
     requestedWorkspaceKind: input.context.resolved.bubbleConfig.work_mode,
     launchWorkspace
   });
-  const {
-    transcriptSummary,
-    reviewerTestDirectiveLine,
-    kickoffDiagnostic,
-    resumeKickoffMessages
-  } = await prepareResumeLaunchInput({
-    ...input,
-    launchWorkspacePath: launchWorkspace.workspacePath
-  });
-
-  const tmux = await launchResumeTmuxSession({
-    context: input.context,
-    deps: input.deps,
-    launchWorkspacePath: launchWorkspace.workspacePath,
-    transcriptSummary,
-    ...(reviewerTestDirectiveLine !== undefined
-      ? { reviewerTestDirectiveLine }
-      : {}),
-    ...(kickoffDiagnostic !== undefined ? { kickoffDiagnostic } : {}),
-    resumeKickoffMessages
-  });
 
   const written = await executeStartResumeMutation({
     statePath: input.context.resolved.bubblePaths.statePath,
@@ -277,7 +244,7 @@ export async function runResumeStartFlow(input: {
 
   return {
     written,
-    tmuxSessionName: tmux.sessionName,
+    tmuxSessionName: "",
     executionTarget: "local",
     runtimeWorkspacePath: launchWorkspace.workspacePath
   };

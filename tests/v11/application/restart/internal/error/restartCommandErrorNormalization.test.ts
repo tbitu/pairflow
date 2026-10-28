@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BubbleLookupError } from "../../../../../../src/v11/infrastructure/executor/workspace/bubbleLookup.js";
-import type { TmuxCommandError } from "../../../../../../src/v11/infrastructure/channel/tmux/tmuxManager.js";
+type TmuxCommandError = Error;
 import type {
   RuntimeSessionsRegistryError,
   RuntimeSessionsRegistryLockError

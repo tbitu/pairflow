@@ -9,6 +9,7 @@ import {
   createStopBubbleError,
   throwAsStopBubbleError
 } from "./internal/error/stopCommandRuntime.js";
+import { terminateSupervisorProcess } from "../supervisor/supervisorProcessUtils.js";
 
 const STOP_BUBBLE_REQUIRES_NON_FINAL_STATE =
   "STOP_BUBBLE_REQUIRES_NON_FINAL_STATE";
@@ -79,6 +80,10 @@ export async function stopBubbleCommandOrchestration(
     sessionsPath: resolved.bubblePaths.sessionsPath,
     bubbleId: resolved.bubbleId
   });
+  const terminateSupervisor =
+    dependencies.terminateSupervisor ?? terminateSupervisorProcess;
+  await terminateSupervisor(resolved.repoPath, resolved.bubbleId);
+  await terminateSupervisor(resolved.bubblePaths.worktreePath, resolved.bubbleId);
 
   let written;
   try {

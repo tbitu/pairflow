@@ -56,17 +56,16 @@ function parsePortForwardValues(
 export function getBubbleAttachHelpText(): string {
   return [
     "Usage:",
-    "  pairflow bubble attach --id <id> [--repo <path>] [--port-forward <port>...]",
+    "  pairflow bubble attach --id <id> [--repo <path>] [--port-forward <port>]",
     "",
     "Options:",
     "  --id <id>                   Bubble id",
     "  --repo <path>               Optional repository path (defaults to cwd ancestry lookup)",
-    "  --port-forward <port>       Repeatable local port forward override for remote attach",
+    "  --port-forward <port>       Port forward mapping (repeatable)",
     "  -h, --help                  Show this help",
     "",
     "Notes:",
-    "  Local bubbles retain tmux attach behavior.",
-    "  Remote bubbles use the persisted started pointer; --port-forward overrides pointer defaults for this CLI invocation only."
+    "  Attaches to the bubble execution event log stream (alias for bubble logs --follow)."
   ].join("\n");
 }
 

@@ -147,6 +147,7 @@ export interface AgentRuntimeProfile {
 }
 
 const DSH_PANE_BUSY_PATTERNS: readonly RegExp[] = [
+  /\bdsh:\s*(?:reasoning|thinking)\b/i,
   /esc interrupt/i,
   /\besc\b.*?\binterrupt\b/i,
   /\b(?:working|checking|thinking|compacting|analyzing|[a-z]+ing)\s*[·•]\s*(?:\d+|dsh\b)/i,

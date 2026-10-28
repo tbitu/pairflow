@@ -127,6 +127,10 @@ pairflow bubble status --id <BUBBLE_ID> --repo <REPO_PATH> --json
 pairflow bubble inbox --id <BUBBLE_ID> --repo <REPO_PATH>
 ```
 - If `status` reports bubble not found -> STOP and report: `"Error: Bubble {id} was not found in repository {repo}."`
+- Inspect live logs, thought streams, and tool executions:
+  ```bash
+  pairflow bubble logs <BUBBLE_ID> --repo <REPO_PATH>
+  ```
 - Optionally capture transcript tail:
   ```bash
   tail -n 30 <REPO_PATH>/.pairflow/bubbles/<BUBBLE_ID>/transcript.ndjson

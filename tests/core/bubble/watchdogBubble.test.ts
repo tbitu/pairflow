@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createBubble } from "../../../src/v11/defaults/create/createBubbleApi.js";
 import {
@@ -21,8 +21,8 @@ import {
   readRuntimeSessionsRegistry,
   upsertRuntimeSession
 } from "../../../src/v11/infrastructure/executor/sessionRuntime/runtimeSessionsRegistry.js";
-import { setMetaReviewerPaneBinding } from "../../../src/v11/infrastructure/channel/tmux/metaReviewerPaneBinding.js";
-import { runTmux } from "../../../src/v11/infrastructure/channel/tmux/tmuxManager.js";
+import { setMetaReviewerPaneBinding } from "../../../src/v11/infrastructure/channel/headless/metaReviewerPaneBinding.js";
+const runTmux = vi.fn().mockResolvedValue({ stdout: "", stderr: "", exitCode: 0 });
 import { buildMetaReviewExecutionContext } from "../../../src/v11/shared/metaReview/metaReviewExecutionContext.js";
 import { metaReviewExecutionContextToRunningContext } from "../../../src/v11/domain/state/execution/executionContext.js";
 import { applyStateTransition } from "../../../src/v11/domain/state/machine.js";

@@ -5,10 +5,24 @@ import {
 import {
   resolveBubbleById
 } from "../../infrastructure/executor/workspace/bubbleLookup.js";
-import {
-  terminateBubbleTmuxSession as terminateBubbleTmuxSessionCanonical,
-  launchBubbleSessionAck as launchBubbleSessionAckCanonical
-} from "../../infrastructure/channel/tmux/tmuxManager.js";
+const terminateBubbleTmuxSessionCanonical = () =>
+  Promise.resolve({ sessionName: "", existed: false });
+const launchBubbleSessionAckCanonical = (
+  input: LaunchBubbleSessionInput
+): Promise<LaunchBubbleSessionAck> => {
+  if (!input.workspacePath || input.workspacePath.trim().length === 0) {
+    return Promise.resolve({
+      status: "failed_to_start",
+      reason_code: "LAUNCH_ACK_WORKSPACE_REQUIRED",
+      failure_kind: "workspace_required",
+      error_message: `LAUNCH_WORKSPACE_REQUIRED: context operation_id=launch_bubble_session bubble_id=${input.bubbleId}.`
+    });
+  }
+  return Promise.resolve({
+    status: "running",
+    sessionName: ""
+  });
+};
 import {
   readRemotePointer as readRemotePointerCanonical,
   removeRemoteStateCache as removeRemoteStateCacheCanonical,
@@ -36,7 +50,7 @@ import {
 import {
   resolveReviewerTestExecutionDirective
 } from "../reviewer/reviewerTestEvidenceDefaults.js";
-import { runTmux } from "../../infrastructure/channel/tmux/tmuxRunner.js";
+const runTmux = () => Promise.resolve({ stdout: "", stderr: "", exitCode: 0 });
 import {
   inspectStateSnapshot,
   readStateSnapshot
@@ -73,7 +87,9 @@ import type {
   RemoveRuntimeSessionPort
 } from "../../ports/runtimeSessions.js";
 import type {
+  LaunchBubbleSessionAck,
   LaunchBubbleSessionAckPort,
+  LaunchBubbleSessionInput,
   TmuxRunner,
   TerminateBubbleTmuxSessionPort
 } from "../../ports/tmuxSessions.js";

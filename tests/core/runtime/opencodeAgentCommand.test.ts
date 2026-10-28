@@ -1,34 +1,9 @@
-import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import {
   buildAgentCommand,
   buildDshCordisPatchYaml,
-  buildDshPaneDriverSource,
   resolveDshModelSelection
 } from "../../../src/v11/shared/command/agentCommand.js";
-
-describe("buildDshPaneDriverSource", () => {
-  it("generates a self-contained pane driver script with bottom-anchored prompt frame and JSON mechanisms", () => {
-    const src = buildDshPaneDriverSource();
-    expect(src).toContain('spawn("dsh", cliArgs');
-    expect(src).toContain("--profile");
-    expect(src).toContain("headless");
-    expect(src).toContain("--json");
-    expect(src).toContain("writeRuntimeState");
-    expect(src).toContain("statePath");
-    expect(src).toContain("inboxPath");
-    expect(src).toContain("renderFooter");
-    expect(src).toContain("clearFooter");
-    expect(src).toContain("pairflow_turn");
-    expect(src).toContain("pairflow_control");
-    expect(src).toContain("esc again to interrupt");
-  });
-
-  it("produces syntactically valid JavaScript", () => {
-    const src = buildDshPaneDriverSource();
-    expect(() => new vm.Script(src)).not.toThrow();
-  });
-});
 
 describe("resolveDshModelSelection", () => {
   it("resolves deepseek-flash and empty models to deepseek-official/deepseek-flash", () => {
@@ -90,7 +65,7 @@ describe("buildDshCordisPatchYaml", () => {
 });
 
 describe("buildAgentCommand for dsh", () => {
-  it("includes startup prompt with --prompt option for dsh role pane driver", () => {
+  it("includes startup prompt as positional argument for dsh role execution", () => {
     const cmd = buildAgentCommand({
       agentName: "dsh",
       roleName: "meta_reviewer",
@@ -100,13 +75,14 @@ describe("buildAgentCommand for dsh", () => {
     });
 
     expect(cmd).toContain("command -v dsh");
-    expect(cmd).toContain(".pairflow/dsh/pane-driver.mjs");
+    expect(cmd).toContain("--profile");
+    expect(cmd).toContain("headless");
     expect(cmd).toContain(".pairflow/dsh/patch-meta_reviewer.yml");
-    expect(cmd).toContain("--prompt");
     expect(cmd).toContain("Test startup prompt");
+    expect(cmd).not.toContain("--prompt");
   });
 
-  it("configures local lmstudio model via Cordis patch YAML and pane driver args", () => {
+  it("configures local lmstudio model via Cordis patch YAML and sets up patch", () => {
     const cmd = buildAgentCommand({
       agentName: "dsh",
       roleName: "implementer",
@@ -118,7 +94,6 @@ describe("buildAgentCommand for dsh", () => {
     expect(cmd).toContain("command -v dsh");
     expect(cmd).toContain('provider: "lmstudio"');
     expect(cmd).toContain('model: "pairflow-reviewer"');
-    expect(cmd).toContain("lmstudio/pairflow-reviewer");
     expect(cmd).toContain('http://127.0.0.1:1235/v1');
   });
 
@@ -135,7 +110,6 @@ describe("buildAgentCommand for dsh", () => {
     expect(cmd).toContain('export DSH_TELEMETRY_DISABLED="1"');
     expect(cmd).toContain('provider: "deepseek-official"');
     expect(cmd).toContain('model: "deepseek-flash"');
-    expect(cmd).toContain("deepseek-official/deepseek-flash");
   });
 
   it("checks for dsh executable in PATH directly and reports missing binary clearly", () => {

@@ -182,10 +182,11 @@ When modifying `UsePairflow`, `CreatePairflowSpec`, `ExecutePairflowPlan` or `Cr
    - `.claude/skills/CreatePairflowSpec/**`
    - `.claude/skills/ExecutePairflowPlan/**`
    - `.claude/skills/CreateTaskPacket/**`
-2. **This repository runs opencode and reasonix only** — there is no Claude or
+2. **This repository runs dsh, opencode, and reasonix only** — there is no Claude or
    Codex agent in this setup, so do not install or document `~/.claude/skills` or
    `~/.codex/skills` targets.
-3. **Skill discovery roots (verified with `opencode debug skill` and `reasonix subagent list`):**
+3. **Skill discovery roots (verified with `dsh`, `opencode debug skill`, and `reasonix subagent list`):**
+   - dsh: project `.dsh/skills/<name>/SKILL.md`; global `~/.dsh/skills/<name>/SKILL.md`.
    - opencode: project `.opencode/skills/<name>/SKILL.md`; global
      `~/.config/opencode/skills/<name>/SKILL.md` (canonical) and
      `~/.opencode/skills/<name>/SKILL.md`; external auto-load roots
@@ -193,26 +194,21 @@ When modifying `UsePairflow`, `CreatePairflowSpec`, `ExecutePairflowPlan` or `Cr
    - reasonix: project `.reasonix/skills`; global `~/.reasonix/skills`; convention
      roots include `~/.agents/skills`.
    - `~/.agents/skills` is an auto-loaded convention root, but Pairflow's
-     skill installer targets `.opencode` and `.reasonix` directly.
+     skill installer targets `.dsh`, `.opencode`, and `.reasonix` directly.
    - Verify availability, do not assume it: `opencode debug skill` lists every
      resolved skill with its source path; `reasonix subagent list` lists available
      subagents.
-4. **`.opencode/skills/**` is a thin pointer tree** (relative symlinks to
-   `../../.claude/skills/<name>`) so opencode resolves the same source
+4. **`.dsh/skills/**` and `.opencode/skills/**` are thin pointer trees** (relative symlinks to
+   `../../.claude/skills/<name>`) so dsh and opencode resolve the same source
    project-locally, including inside bubble worktrees. Edit the real files under
    `.claude/skills/**`; never edit through the pointer.
 5. **Commit the repo-local skill changes** in this repository first.
 6. **Run the install/sync workflow** documented in `.claude/skills/INSTALL.md`:
-   - One install covers both agents:
-     `pairflow skills install --skills all --target-dir .opencode --link-other`.
-     `.opencode` must be the target because it is the one destination
-     `--link-other` cannot reach; the links land in `.reasonix` (reasonix's own
-     global root) plus `.claude`, `.codex`, `.copilot`, and `.gemini`. Each agent
-     then reads a root it declares itself: opencode `~/.opencode/skills`,
-     reasonix `~/.reasonix/skills`.
-   - `--target-dir .reasonix --link-other` also reaches both, but opencode only
-     through its external `~/.claude/skills` root, so prefer the `.opencode`
-     target. Bare `--target-dir .opencode` (the default) covers opencode only.
+   - Preferred sync installs to `.dsh` with `--link-other --force`:
+     `pairflow skills install --skills all --target-dir .dsh --link-other --force`.
+     The links land in `.reasonix`, `.gemini`, `.claude`, `.codex`, and `.copilot`.
+   - To also cover `.opencode`:
+     `pairflow skills install --skills all --target-dir .opencode --link-other --force`.
    - Global skill directories are derived artifacts, never source.
 
 ## Session Close

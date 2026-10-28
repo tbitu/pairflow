@@ -1,4 +1,5 @@
 import { restartBubbleDependencyDefaults } from "../../../v11/defaults/restart/restartCommandDefaults.js";
+import { defaultLaunchSupervisor } from "../../../v11/defaults/supervisor/supervisorLaunchDefaults.js";
 import {
   restartBubble
 } from "../../../v11/application/restart/restartCommandApi.js";
@@ -24,6 +25,8 @@ export async function runBubbleRestartCommand(
   dependencies: BubbleRestartCommandDependencies = {}
 ) {
   return runApplicationBubbleRestartCommand(args, cwd, {
+    launchSupervisor:
+      dependencies.launchSupervisor ?? defaultLaunchSupervisor,
     restartBubble:
       dependencies.restartBubble ??
       ((input, inputDependencies = {}) =>

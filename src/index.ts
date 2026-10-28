@@ -419,13 +419,8 @@ export {
   validateConvergencePolicy
 } from "./v11/domain/convergence/policy.js";
 export {
-  buildBubbleTmuxSessionName,
-  launchBubbleSessionAck,
-  runTmux,
-  terminateBubbleTmuxSession,
-  TmuxCommandError,
-  TmuxSessionExistsError
-} from "./v11/infrastructure/channel/tmux/tmuxManager.js";
+  buildBubbleTmuxSessionName
+} from "./v11/shared/bubble/tmuxSessionName.js";
 export {
   claimRuntimeSession,
   readRuntimeSessionsRegistry,
@@ -441,7 +436,7 @@ export {
 } from "./v11/infrastructure/channel/notifications.js";
 export {
   emitDeliveryNotificationAck
-} from "./v11/infrastructure/channel/tmux/tmuxDelivery.js";
+} from "./v11/infrastructure/channel/headless/headlessDelivery.js";
 export {
   projectApprovalDecisionDeliverySignalToUiDeliverySignal,
   projectApprovalDecisionDeliverySignalsToUiDeliverySignals
@@ -768,7 +763,7 @@ export type {
   TmuxRunOptions,
   TmuxRunResult,
   TmuxRunner
-} from "./v11/infrastructure/channel/tmux/tmuxManager.js";
+} from "./v11/ports/tmuxSessions.js";
 export type {
   ClaimRuntimeSessionInput,
   ClaimRuntimeSessionResult,

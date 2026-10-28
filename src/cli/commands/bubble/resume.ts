@@ -7,6 +7,12 @@ import {
   type ResumeBubbleResult
 } from "../../../v11/application/resume/resumeCommandOrchestration.js";
 import { replyBubbleDependencyDefaults } from "../../../v11/defaults/reply/replyCommandDefaults.js";
+import {
+  defaultLaunchSupervisor
+} from "../../../v11/defaults/supervisor/supervisorLaunchDefaults.js";
+import {
+  isSupervisorRunning
+} from "../../../v11/application/supervisor/supervisorProcessUtils.js";
 
 export interface BubbleResumeCommandOptions {
   id: string;
@@ -87,7 +93,7 @@ export async function runBubbleResumeCommand(
   }
 
   try {
-    return await resumeBubble(
+    const result = await resumeBubble(
       {
         bubbleId: options.id,
         repoPath: options.repo,
@@ -95,6 +101,14 @@ export async function runBubbleResumeCommand(
       },
       dependencies
     );
+    if (result && result.state.state === "RUNNING") {
+      const repoPath = options.repo ?? cwd;
+      const running = await isSupervisorRunning(repoPath, options.id);
+      if (!running && process.env.NODE_ENV !== "test" && process.env.VITEST === undefined) {
+        await defaultLaunchSupervisor(options.id, repoPath, options.repo);
+      }
+    }
+    return result;
   } catch (error) {
     asResumeBubbleError(error);
   }

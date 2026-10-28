@@ -75,42 +75,41 @@ Provides fallback values for `pairflow bubble create` when CLI arguments are omi
 
 | Field | Type | Default | Allowed Values | Description |
 |---|---|---|---|---|
-| `implementer` | string | `"reasonix"` | `"opencode"`, `"reasonix"` | Agent assigned to code implementation. |
-| `implementer_model` | string | optional | String (e.g. `"lmstudio/pairflow-implementer"`) | Model name or local identifier for implementer. |
-| `reviewer` | string | `"reasonix"` | `"opencode"`, `"reasonix"` | Agent assigned to code review. |
-| `reviewer_model` | string | optional | String (e.g. `"lmstudio/pairflow-reviewer"`) | Model name or local identifier for reviewer. |
-| `meta_reviewer` | string | `"reasonix"` | `"opencode"`, `"reasonix"` | Agent assigned to meta-review convergence. |
-| `meta_reviewer_model` | string | optional | String (e.g. `"lmstudio/pairflow-meta-reviewer"`) | Model name or local identifier for meta-reviewer. |
+| `implementer` | string | `"dsh"` | `"dsh"` | Agent assigned to code implementation. |
+| `implementer_model` | string | optional | String (e.g. `"lmstudio/pairflow-implementer"`, `"deepseek-flash"`) | Model name or local identifier for implementer. |
+| `reviewer` | string | `"dsh"` | `"dsh"` | Agent assigned to code review. |
+| `reviewer_model` | string | optional | String (e.g. `"lmstudio/pairflow-reviewer"`, `"deepseek-flash"`) | Model name or local identifier for reviewer. |
+| `meta_reviewer` | string | optional | `"dsh"` | Agent assigned to meta-review convergence. |
+| `meta_reviewer_model` | string | optional | String (e.g. `"lmstudio/pairflow-meta-reviewer"`, `"deepseek-flash"`) | Model name or local identifier for meta-reviewer. |
 
 *Note: Trailing slashes on model names (e.g. `gpt-5/`) are automatically stripped.*
 
 ##### Connected Model Configurations & Environments:
 > [!IMPORTANT]
-> **Agent-Model Pairing Rule**: Local LLMs are **always** run with `opencode` (`lmstudio/pairflow-*`). `reasonix` is used exclusively for cloud models (e.g. `deepseek/deepseek-flash`). A combination of local LLMs and `reasonix` is never used.
+> **Unified Agent Architecture**: DeepSeek Harness (`dsh`) is the unified agent for both cloud models (`deepseek-flash`) and local models (`lmstudio/*`).
 
-1. **Local LLMs -> Opencode** (Host inference via Devcontainer tcpproxy -> LM Studio / Ollama):
+1. **Pattern A: Local LLMs (Host inference via Devcontainer tcpproxy -> LM Studio / Ollama at `127.0.0.1:1235/v1`)**:
    ```toml
    [defaults.agents]
-   implementer = "opencode"
+   implementer = "dsh"
    implementer_model = "lmstudio/pairflow-implementer"
-   reviewer = "opencode"
+   reviewer = "dsh"
    reviewer_model = "lmstudio/pairflow-reviewer"
-   meta_reviewer = "opencode"
+   meta_reviewer = "dsh"
    meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"
 
    [defaults.watchdog_timeout_minutes_by_agent]
-   opencode = 120
-   reasonix = 30
+   dsh = 120
    ```
-2. **Cloud Models -> Reasonix** (DeepSeek API via `DEEPSEEK_API_KEY` in `~/.reasonix/.env`):
+2. **Pattern B: Cloud Models (DeepSeek API via `DEEPSEEK_API_KEY`)**:
    ```toml
    [defaults.agents]
-   implementer = "reasonix"
-   implementer_model = "deepseek/deepseek-flash"
-   reviewer = "reasonix"
-   reviewer_model = "deepseek/deepseek-flash"
-   meta_reviewer = "reasonix"
-   meta_reviewer_model = "deepseek/deepseek-flash"
+   implementer = "dsh"
+   implementer_model = "deepseek-flash"
+   reviewer = "dsh"
+   reviewer_model = "deepseek-flash"
+   meta_reviewer = "dsh"
+   meta_reviewer_model = "deepseek-flash"
    ```
 
 #### Sub-table: `[defaults.watchdog_timeout_minutes_by_agent]`
@@ -119,11 +118,10 @@ Allows assigning distinct watchdog timeouts to different agent runtimes:
 
 ```toml
 [defaults.watchdog_timeout_minutes_by_agent]
-opencode = 120
-reasonix = 30
+dsh = 120
 ```
 
-- Keys must be valid agent names (`"opencode"`, `"reasonix"`).
+- Keys must be valid agent names (`"dsh"`).
 - Values must be positive integers.
 
 #### Sub-table: `[defaults.role_mcp]`
@@ -222,11 +220,11 @@ Configuration for the `pairflow plan watch` execution runner:
 
 ```toml
 [plan_watch.runner]
-backend = "opencode"
+backend = "dsh"
 idle_timeout_seconds = 1800
 ```
 
-- `backend`: Non-empty string specifying the agent backend (e.g. `"opencode"`, `"reasonix"`).
+- `backend`: Non-empty string specifying the agent backend (e.g. `"dsh"`, `"opencode"`, `"reasonix"`).
 - `idle_timeout_seconds`: Positive integer <= 2,147,483 (Node max timer delay).
 
 ---

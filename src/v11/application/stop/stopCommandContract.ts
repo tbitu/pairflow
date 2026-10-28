@@ -37,4 +37,5 @@ export interface StopBubbleDependencies {
   terminateBubbleTmuxSession?: TerminateBubbleTmuxSessionPort;
   removeRuntimeSession?: RemoveRuntimeSessionPort;
   writeStateSnapshot?: WriteStateSnapshotPort;
+  terminateSupervisor?: ((worktreePath: string, bubbleId: string) => Promise<boolean>) | undefined;
 }

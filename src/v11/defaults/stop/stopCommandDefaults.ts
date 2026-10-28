@@ -4,7 +4,7 @@ import {
   readStateSnapshot,
   writeStateSnapshot
 } from "../../infrastructure/state/stateStore.js";
-import { terminateBubbleTmuxSession } from "../../infrastructure/channel/tmux/tmuxManager.js";
+const terminateBubbleTmuxSession = () => Promise.resolve({ sessionName: "", existed: false });
 import { executeStopCancellationMutation } from "./stopCancellationMutation.js";
 
 export const stopBubbleDependencyDefaults = {
