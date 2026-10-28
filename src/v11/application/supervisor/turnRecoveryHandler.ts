@@ -43,8 +43,20 @@ export async function nudgePrematureQuiescence(
       `Execute the appropriate 'pairflow agent emit' command now.`
     ].join("\n");
 
-    await input.channel.prompt({ sessionId: input.sessionId, text: nudgePrompt });
-    await input.channel.wait(input.sessionId);
+    try {
+      await input.channel.prompt({ sessionId: input.sessionId, text: nudgePrompt });
+      await input.channel.wait(input.sessionId);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      await input.logPipeline.append({
+        bubbleId: input.bubbleId,
+        role: input.activeRole,
+        round: input.round,
+        kind: "error",
+        message: `Supervisor nudge failed: ${message}`
+      });
+      break;
+    }
 
     outcome = await input.settlementInspector.inspectTurnOutcome({
       bubbleId: input.bubbleId,
@@ -99,8 +111,19 @@ export async function retryRejectedEmit(
     `Apply the fix, correct the parameters, and re-run 'pairflow agent emit' now.`
   ].join("\n");
 
-  await input.channel.prompt({ sessionId: input.sessionId, text: retryPrompt });
-  await input.channel.wait(input.sessionId);
+  try {
+    await input.channel.prompt({ sessionId: input.sessionId, text: retryPrompt });
+    await input.channel.wait(input.sessionId);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    await input.logPipeline.append({
+      bubbleId: input.bubbleId,
+      role: input.activeRole,
+      round: input.round,
+      kind: "error",
+      message: `Supervisor emit retry prompt failed: ${message}`
+    });
+  }
 
   return input.settlementInspector.inspectTurnOutcome({
     bubbleId: input.bubbleId,

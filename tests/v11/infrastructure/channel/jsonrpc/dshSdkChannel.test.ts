@@ -396,4 +396,51 @@ describe("DshSdkChannel", () => {
 
     await channel.shutdown();
   });
+
+  it("respawns child process on initialize if previous child process exited", async () => {
+    let spawnCount = 0;
+    let currentMock: MockProcessControls | null = null;
+
+    const spawnSpy = vi.fn().mockImplementation(() => {
+      spawnCount++;
+      const mock = createMockProcess();
+      currentMock = mock;
+
+      mock.stdin.on("data", (chunk: Buffer) => {
+        const frame = parseFrame(chunk);
+        if (frame.method === "initialize") {
+          mock.stdout.write(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: frame.id,
+              result: { serverInfo: { name: "dsh-sdk", version: "1.0" } }
+            }) + "\n"
+          );
+        }
+      });
+
+      return mock.child;
+    });
+
+    const channel = new DshSdkChannel({
+      processSpawn: spawnSpy as unknown as ProcessSpawnPort
+    });
+
+    await channel.initialize({ cwd: "/workspace" });
+    expect(spawnCount).toBe(1);
+
+    // Verify NODE_OPTIONS in spawn call
+    const firstCallArgs = spawnSpy.mock.calls[0] as unknown[];
+    const spawnOptions = firstCallArgs[2] as { env?: { NODE_OPTIONS?: string } } | undefined;
+    expect(spawnOptions?.env?.NODE_OPTIONS).toContain("--max-old-space-size=8192");
+
+    // Simulate child process unexpected close
+    currentMock!.emitter.emit("close", 1);
+    expect(channel.isAlive()).toBe(false);
+
+    // Re-initialize should now cleanly spawn a fresh child
+    await channel.initialize({ cwd: "/workspace" });
+    expect(spawnCount).toBe(2);
+    expect(channel.isAlive()).toBe(true);
+  });
 });

@@ -448,4 +448,141 @@ describe("BubbleSupervisor", () => {
 
     await supervisor.stop();
   });
+
+  it("retries turn when channel throws and succeeds on retry", async () => {
+    let waitCalls = 0;
+    const waitSpy = vi.fn().mockImplementation(async () => {
+      waitCalls++;
+      if (waitCalls === 1) {
+        throw new Error("dsh process exited unexpectedly with code 1");
+      }
+    });
+
+    const mockChannel: AgentChannelPort = {
+      initialize: vi.fn().mockResolvedValue({ serverInfo: { name: "dsh-mock", version: "1.0" } }),
+      prompt: vi.fn().mockResolvedValue({ messageId: "msg-1" }),
+      wait: waitSpy,
+      shutdown: vi.fn().mockResolvedValue(undefined),
+      onEvent: vi.fn().mockReturnValue(() => {}),
+      onStatus: vi.fn().mockReturnValue(() => {}),
+      getStatus: vi.fn().mockReturnValue("idle"),
+      isAlive: vi.fn().mockReturnValue(true)
+    };
+
+    const loggedEntries: BubbleLogEntry[] = [];
+    const mockLogPipeline: BubbleLogPipelinePort = {
+      append: vi.fn(async (entry: BubbleLogEntry) => {
+        loggedEntries.push(entry);
+      }),
+      readEntries: vi.fn().mockResolvedValue([]),
+      close: vi.fn().mockResolvedValue(undefined)
+    };
+
+    const inspectSpy = vi.fn().mockResolvedValue({
+      kind: "EMIT_SUCCESS",
+      status: "READY_FOR_HUMAN_APPROVAL",
+      nextRole: null,
+      nextRound: 1,
+      isConverged: true,
+      isWaitingHuman: false
+    });
+
+    const mockInspector = {
+      inspectTurnOutcome: inspectSpy
+    } as unknown as TurnSettlementInspector;
+
+    const stateSnapshot: LoadedStateSnapshot = {
+      fingerprint: "fp1",
+      state: {
+        bubble_id: "b_retry",
+        state: "RUNNING",
+        round: 1,
+        active_role: "implementer",
+        active_agent: "dsh",
+        execution_context: {
+          active_role: "implementer",
+          round: 1,
+          handoffId: "implementer:b_retry:round:1:attempt:1",
+          handoff_id: "implementer:b_retry:round:1:attempt:1",
+          execution_id: "exec_retry_1"
+        }
+      } as unknown as LoadedStateSnapshot["state"]
+    };
+
+    const supervisor = new BubbleSupervisor("b_retry", {
+      worktreePath: TEST_WORKTREE,
+      channel: mockChannel,
+      logPipeline: mockLogPipeline,
+      settlementInspector: mockInspector,
+      readStateSnapshot: vi.fn().mockResolvedValue(stateSnapshot)
+    });
+
+    await supervisor.start();
+    const outcome = await supervisor.runLoop();
+    await supervisor.stop();
+
+    expect(outcome?.kind).toBe("EMIT_SUCCESS");
+    expect(waitCalls).toBe(2);
+    const errorLogs = loggedEntries.filter((e) => e.kind === "error");
+    expect(errorLogs.length).toBe(1);
+    expect(errorLogs[0]?.message).toContain("Supervisor turn attempt 1/2");
+  });
+
+  it("halts gracefully with TURN_ERROR when channel retries are exhausted without crashing", async () => {
+    const waitSpy = vi.fn().mockRejectedValue(new Error("dsh process exited unexpectedly with code 137"));
+
+    const mockChannel: AgentChannelPort = {
+      initialize: vi.fn().mockResolvedValue({ serverInfo: { name: "dsh-mock", version: "1.0" } }),
+      prompt: vi.fn().mockResolvedValue({ messageId: "msg-1" }),
+      wait: waitSpy,
+      shutdown: vi.fn().mockResolvedValue(undefined),
+      onEvent: vi.fn().mockReturnValue(() => {}),
+      onStatus: vi.fn().mockReturnValue(() => {}),
+      getStatus: vi.fn().mockReturnValue("idle"),
+      isAlive: vi.fn().mockReturnValue(false)
+    };
+
+    const loggedEntries: BubbleLogEntry[] = [];
+    const mockLogPipeline: BubbleLogPipelinePort = {
+      append: vi.fn(async (entry: BubbleLogEntry) => {
+        loggedEntries.push(entry);
+      }),
+      readEntries: vi.fn().mockResolvedValue([]),
+      close: vi.fn().mockResolvedValue(undefined)
+    };
+
+    const stateSnapshot: LoadedStateSnapshot = {
+      fingerprint: "fp1",
+      state: {
+        bubble_id: "b_fatal",
+        state: "RUNNING",
+        round: 1,
+        active_role: "implementer",
+        active_agent: "dsh",
+        execution_context: {
+          active_role: "implementer",
+          round: 1,
+          handoffId: "implementer:b_fatal:round:1:attempt:1",
+          handoff_id: "implementer:b_fatal:round:1:attempt:1",
+          execution_id: "exec_fatal_1"
+        }
+      } as unknown as LoadedStateSnapshot["state"]
+    };
+
+    const supervisor = new BubbleSupervisor("b_fatal", {
+      worktreePath: TEST_WORKTREE,
+      channel: mockChannel,
+      logPipeline: mockLogPipeline,
+      readStateSnapshot: vi.fn().mockResolvedValue(stateSnapshot)
+    });
+
+    await supervisor.start();
+    const outcome = await supervisor.runLoop();
+    await supervisor.stop();
+
+    expect(outcome?.kind).toBe("TURN_ERROR");
+    if (outcome && outcome.kind === "TURN_ERROR") {
+      expect(outcome.errorReason).toContain("137");
+    }
+  });
 });

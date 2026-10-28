@@ -122,10 +122,18 @@ export async function runBubbleSupervisorCommand(
   try {
     await supervisor.start();
     const outcome = await supervisor.runLoop();
-    await supervisor.stop();
     return outcome?.kind === "EMIT_SUCCESS" ? 0 : 1;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`Bubble supervisor encountered an error: ${message}\n`);
+    return 1;
   } finally {
     process.removeListener("SIGINT", cleanup);
     process.removeListener("SIGTERM", cleanup);
+    try {
+      await supervisor.stop();
+    } catch {
+      // Ignored during stop
+    }
   }
 }

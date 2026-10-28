@@ -71,11 +71,20 @@ export function createBubbleSupervisor(
     }
   }
 
-  const channel = new DshSdkChannel({
-    patchFilePath
-  });
   const logPipeline = new BubbleLogPipeline(bubbleId, {
     logDir: join(repoPath, ".pairflow", "bubbles", bubbleId, "logs")
+  });
+  const channel = new DshSdkChannel({
+    patchFilePath,
+    onStderr: (data) => {
+      void logPipeline.append({
+        bubbleId,
+        role: "supervisor",
+        round: 0,
+        kind: "error",
+        message: `[dsh stderr] ${data}`
+      }).catch(() => {});
+    }
   });
 
   return new BubbleSupervisor(bubbleId, {

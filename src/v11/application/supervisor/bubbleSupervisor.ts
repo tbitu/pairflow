@@ -226,25 +226,60 @@ export class BubbleSupervisor {
     const turnStartedAt = new Date().toISOString();
     const modelSelection = this.resolveModelForRole(input.activeRole);
 
-    await this.channel.initialize({
-      cwd: this.worktreePath,
-      provider: modelSelection.provider,
-      model: modelSelection.model
-    });
+    let lastError: Error | null = null;
+    const maxAttempts = 2;
 
-    await this.logPipeline.append({
-      bubbleId: this.bubbleId,
-      role: input.activeRole,
-      round: input.round,
-      kind: "lifecycle",
-      message: `Supervisor dispatching turn to ${input.activeRole} (round ${input.round}, model=${modelSelection.label}, handoffId=${input.handoffId})`
-    });
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        await this.channel.initialize({
+          cwd: this.worktreePath,
+          provider: modelSelection.provider,
+          model: modelSelection.model
+        });
 
-    await this.channel.prompt({
-      sessionId,
-      text: input.promptText
-    });
-    await this.channel.wait(sessionId);
+        await this.logPipeline.append({
+          bubbleId: this.bubbleId,
+          role: input.activeRole,
+          round: input.round,
+          kind: "lifecycle",
+          message: attempt === 1
+            ? `Supervisor dispatching turn to ${input.activeRole} (round ${input.round}, model=${modelSelection.label}, handoffId=${input.handoffId})`
+            : `Supervisor retrying turn to ${input.activeRole} after process/channel error (attempt ${attempt}/${maxAttempts})`
+        });
+
+        await this.channel.prompt({
+          sessionId,
+          text: input.promptText
+        });
+        await this.channel.wait(sessionId);
+        lastError = null;
+        break;
+      } catch (err: unknown) {
+        lastError = err instanceof Error ? err : new Error(String(err));
+        await this.logPipeline.append({
+          bubbleId: this.bubbleId,
+          role: input.activeRole,
+          round: input.round,
+          kind: "error",
+          message: `Supervisor turn attempt ${attempt}/${maxAttempts} for role ${input.activeRole} failed: ${lastError.message}`
+        });
+
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
+      }
+    }
+
+    if (lastError !== null) {
+      return {
+        kind: "TURN_ERROR",
+        errorReason: lastError.message,
+        expectedRole: input.activeRole,
+        expectedRound: input.round,
+        handoffId: input.handoffId,
+        executionId: input.executionId
+      };
+    }
 
     let outcome = await this.settlementInspector.inspectTurnOutcome({
       bubbleId: this.bubbleId,
@@ -381,7 +416,11 @@ export class BubbleSupervisor {
       // Ignored
     }
 
-    await cleanupSupervisorPidFile(this.repoPath, this.bubbleId);
+    try {
+      await cleanupSupervisorPidFile(this.repoPath, this.bubbleId);
+    } catch {
+      // Ignored
+    }
   }
 
   get state(): {

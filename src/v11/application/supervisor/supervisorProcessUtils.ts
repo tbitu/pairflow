@@ -66,8 +66,14 @@ export async function cleanupSupervisorPidFile(
     bubbleId,
     "supervisor.pid"
   );
+  const directPidPath = join(baseDir, "supervisor.pid");
   try {
     await rm(pidPath, { force: true });
+  } catch {
+    // Ignored
+  }
+  try {
+    await rm(directPidPath, { force: true });
   } catch {
     // Ignored
   }
@@ -112,10 +118,20 @@ export async function isSupervisorRunning(
       const raw = await readFile(pidPath, "utf-8");
       const pid = parseInt(raw.trim(), 10);
       if (Number.isNaN(pid) || pid <= 0) {
+        await rm(pidPath, { force: true }).catch(() => {});
         continue;
       }
-      process.kill(pid, 0);
-      return true;
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch (err: unknown) {
+        const code = (err as NodeJS.ErrnoException)?.code;
+        if (code === "ESRCH") {
+          await rm(pidPath, { force: true }).catch(() => {});
+        } else if (code === "EPERM") {
+          return true;
+        }
+      }
     } catch {
       // Try next
     }

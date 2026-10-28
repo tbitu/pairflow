@@ -60,6 +60,7 @@ export class DshSdkChannel implements AgentChannelPort {
   private isClosed = false;
   private processExited = false;
   private lastExitCode: number | null = null;
+  private readonly recentStderr: string[] = [];
 
   private readonly sessionStatuses = new Map<string, "idle" | "running">();
   private readonly eventListeners = new Set<(envelope: AgentChannelEventEnvelope) => void>();
@@ -78,13 +79,21 @@ export class DshSdkChannel implements AgentChannelPort {
   }
 
   async initialize(config: AgentChannelInitConfig): Promise<AgentChannelInitResult> {
-    if (this.isClosed) {
+    if (this.isClosed && !this.processExited) {
       throw new DshSdkChannelError(
         "DSH_CHANNEL_ALREADY_CLOSED: Cannot initialize closed DshSdkChannel. context: channel=dsh"
       );
     }
-    if (this.isInitialized && this.rpcClient) {
+    if (this.isInitialized && this.rpcClient && this.rpcClient.isRunning && !this.processExited) {
       return this.sendInitializeRequest(this.rpcClient, config);
+    }
+
+    if (this.processExited || (this.rpcClient && !this.rpcClient.isRunning)) {
+      this.cleanupChildOnly();
+      this.isClosed = false;
+      this.processExited = false;
+      this.lastExitCode = null;
+      this.isInitialized = false;
     }
 
     const child = this.spawnChildProcess(config.cwd);
@@ -140,11 +149,17 @@ export class DshSdkChannel implements AgentChannelPort {
       args.push(...this.extraArgs);
     }
 
+    const existingNodeOptions = this.env?.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "";
+    const nodeOptions = existingNodeOptions.includes("--max-old-space-size")
+      ? existingNodeOptions
+      : `${existingNodeOptions} --max-old-space-size=8192`.trim();
+
     const child = this.processSpawn(this.dshPath, args, {
       cwd,
       env: {
         ...process.env,
         ...this.env,
+        NODE_OPTIONS: nodeOptions,
         DSH_PERMISSION_MODE: this.env?.DSH_PERMISSION_MODE ?? "danger-full-access",
         LMSTUDIO_API_KEY:
           this.env?.LMSTUDIO_API_KEY ?? process.env.LMSTUDIO_API_KEY ?? "lmstudio"
@@ -162,9 +177,18 @@ export class DshSdkChannel implements AgentChannelPort {
       );
     }
 
-    if (child.stderr && this.onStderr) {
+    if (child.stderr) {
       child.stderr.on("data", (chunk: Buffer | string) => {
         const text = typeof chunk === "string" ? chunk : chunk.toString("utf-8");
+        const lines = text.split("\n");
+        for (const line of lines) {
+          if (line.length > 0) {
+            this.recentStderr.push(line);
+            if (this.recentStderr.length > 50) {
+              this.recentStderr.shift();
+            }
+          }
+        }
         this.onStderr?.(text);
       });
     }
@@ -402,12 +426,17 @@ export class DshSdkChannel implements AgentChannelPort {
     this.processExited = true;
     this.lastExitCode = code;
     if (this.rpcClient) {
-      this.rpcClient.close(new Error(`dsh process exited with code ${code}`));
+      const stderrSuffix =
+        this.recentStderr.length > 0
+          ? ` Recent stderr:\n${this.recentStderr.slice(-10).join("\n")}`
+          : "";
+      this.rpcClient.close(
+        new Error(`dsh process exited with code ${code}.${stderrSuffix}`)
+      );
     }
   }
 
-  private cleanup(): void {
-    this.isClosed = true;
+  private cleanupChildOnly(): void {
     if (this.rpcClient) {
       this.rpcClient.close();
       this.rpcClient = null;
@@ -419,5 +448,11 @@ export class DshSdkChannel implements AgentChannelPort {
         // Ignored
       }
     }
+    this.childProcess = null;
+  }
+
+  private cleanup(): void {
+    this.isClosed = true;
+    this.cleanupChildOnly();
   }
 }

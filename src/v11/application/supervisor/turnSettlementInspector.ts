@@ -42,6 +42,14 @@ export type TurnOutcome =
       expectedRound: number;
       handoffId: string;
       executionId: string;
+    }
+  | {
+      kind: "TURN_ERROR";
+      errorReason: string;
+      expectedRole: AgentRole;
+      expectedRound: number;
+      handoffId: string;
+      executionId: string;
     };
 
 export interface TurnSettlementInspectorDependencies {

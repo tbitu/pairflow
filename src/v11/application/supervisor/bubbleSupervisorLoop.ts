@@ -40,93 +40,115 @@ export async function executeSupervisorLoopStep(
   ctx: SupervisorLoopStepContext,
   lastOutcome: TurnOutcome | undefined
 ): Promise<SupervisorLoopStepResult> {
-  const loaded = await ctx.readStateSnapshot(ctx.statePath);
-  const state = loaded.state;
+  try {
+    const loaded = await ctx.readStateSnapshot(ctx.statePath);
+    const state = loaded.state;
 
-  const terminal = evaluateLoopTerminalState({
-    stateValue: state.state,
-    round: state.round,
-    lastOutcome
-  });
-  if (terminal !== null) {
-    await ctx.logPipeline.append({
-      bubbleId: ctx.bubbleId,
-      role: ctx.currentRole,
-      round: ctx.currentRound,
-      kind: "lifecycle",
-      message: `Supervisor: Bubble reached terminal state (${state.state}). Turn loop finished.`
+    const terminal = evaluateLoopTerminalState({
+      stateValue: state.state,
+      round: state.round,
+      lastOutcome
     });
-    return { action: "terminal", outcome: terminal };
-  }
+    if (terminal !== null) {
+      await ctx.logPipeline.append({
+        bubbleId: ctx.bubbleId,
+        role: ctx.currentRole,
+        round: ctx.currentRound,
+        kind: "lifecycle",
+        message: `Supervisor: Bubble reached terminal state (${state.state}). Turn loop finished.`
+      });
+      return { action: "terminal", outcome: terminal };
+    }
 
-  if (state.state !== "RUNNING") {
-    await ctx.logPipeline.append({
+    if (state.state !== "RUNNING") {
+      await ctx.logPipeline.append({
+        bubbleId: ctx.bubbleId,
+        role: ctx.currentRole,
+        round: ctx.currentRound,
+        kind: "lifecycle",
+        message: `Supervisor: State is ${state.state}. Halting loop.`
+      });
+      return { action: "halt", outcome: lastOutcome };
+    }
+
+    if (state.execution_context === null) {
+      await ctx.logPipeline.append({
+        bubbleId: ctx.bubbleId,
+        role: ctx.currentRole,
+        round: ctx.currentRound,
+        kind: "lifecycle",
+        message: `Supervisor: Bubble is RUNNING, awaiting execution context activation (kickoff). Waiting...`
+      });
+      return { action: "wait_kickoff" };
+    }
+
+    const execCtx = state.execution_context;
+    await ctx.onContextSwitched(execCtx.active_role, execCtx.round);
+
+    const lastEnvelope = await loadLastTranscriptEnvelope(
+      ctx.readTranscriptEnvelopes,
+      ctx.transcriptPath
+    );
+    const promptText = composeTurnPrompt({
       bubbleId: ctx.bubbleId,
-      role: ctx.currentRole,
-      round: ctx.currentRound,
-      kind: "lifecycle",
-      message: `Supervisor: State is ${state.state}. Halting loop.`
+      worktreePath: ctx.worktreePath,
+      activeRole: execCtx.active_role,
+      round: execCtx.round,
+      handoffId: execCtx.handoff_id,
+      executionId: execCtx.execution_id,
+      lastEnvelope
     });
-    return { action: "halt", outcome: lastOutcome };
-  }
 
-  if (state.execution_context === null) {
-    await ctx.logPipeline.append({
-      bubbleId: ctx.bubbleId,
-      role: ctx.currentRole,
-      round: ctx.currentRound,
-      kind: "lifecycle",
-      message: `Supervisor: Bubble is RUNNING, awaiting execution context activation (kickoff). Waiting...`
+    const outcome = await ctx.runTurnWithRetries({
+      activeRole: execCtx.active_role,
+      round: execCtx.round,
+      handoffId: execCtx.handoff_id,
+      executionId: execCtx.execution_id,
+      promptText
     });
-    return { action: "wait_kickoff" };
-  }
 
-  const execCtx = state.execution_context;
-  await ctx.onContextSwitched(execCtx.active_role, execCtx.round);
+    if (outcome.kind === "EMIT_SUCCESS") {
+      await ctx.logPipeline.append({
+        bubbleId: ctx.bubbleId,
+        role: execCtx.active_role,
+        round: execCtx.round,
+        kind: "lifecycle",
+        message: `Role ${execCtx.active_role} completed turn successfully.`
+      });
 
-  const lastEnvelope = await loadLastTranscriptEnvelope(
-    ctx.readTranscriptEnvelopes,
-    ctx.transcriptPath
-  );
-  const promptText = composeTurnPrompt({
-    bubbleId: ctx.bubbleId,
-    worktreePath: ctx.worktreePath,
-    activeRole: execCtx.active_role,
-    round: execCtx.round,
-    handoffId: execCtx.handoff_id,
-    executionId: execCtx.execution_id,
-    lastEnvelope
-  });
+      if (outcome.isConverged || outcome.isWaitingHuman) {
+        return { action: "terminal", outcome };
+      }
+      return { action: "continue", outcome };
+    }
 
-  const outcome = await ctx.runTurnWithRetries({
-    activeRole: execCtx.active_role,
-    round: execCtx.round,
-    handoffId: execCtx.handoff_id,
-    executionId: execCtx.execution_id,
-    promptText
-  });
-
-  if (outcome.kind === "EMIT_SUCCESS") {
     await ctx.logPipeline.append({
       bubbleId: ctx.bubbleId,
       role: execCtx.active_role,
       round: execCtx.round,
       kind: "lifecycle",
-      message: `Role ${execCtx.active_role} completed turn successfully.`
+      message: `Supervisor: Turn ended without valid handover (kind=${outcome.kind}). Halting loop.`
     });
-
-    if (outcome.isConverged || outcome.isWaitingHuman) {
-      return { action: "terminal", outcome };
-    }
-    return { action: "continue", outcome };
+    return { action: "halt", outcome };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    await ctx.logPipeline.append({
+      bubbleId: ctx.bubbleId,
+      role: ctx.currentRole,
+      round: ctx.currentRound,
+      kind: "error",
+      message: `Supervisor loop step encountered unexpected error: ${message}`
+    });
+    return {
+      action: "halt",
+      outcome: {
+        kind: "TURN_ERROR",
+        errorReason: message,
+        expectedRole: ctx.currentRole,
+        expectedRound: ctx.currentRound,
+        handoffId: "",
+        executionId: ""
+      }
+    };
   }
-
-  await ctx.logPipeline.append({
-    bubbleId: ctx.bubbleId,
-    role: execCtx.active_role,
-    round: execCtx.round,
-    kind: "lifecycle",
-    message: `Supervisor: Turn ended without valid handover (kind=${outcome.kind}). Halting loop.`
-  });
-  return { action: "halt", outcome };
 }

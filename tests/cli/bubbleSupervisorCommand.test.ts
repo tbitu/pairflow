@@ -91,4 +91,40 @@ describe("runBubbleSupervisorCommand", () => {
     expect(runLoopSpy).toHaveBeenCalled();
     expect(stopSpy).toHaveBeenCalled();
   });
+
+  it("calls supervisor.stop() and exits with code 1 when runLoop throws", async () => {
+    const startSpy = vi.fn().mockResolvedValue(undefined);
+    const runLoopSpy = vi.fn().mockRejectedValue(new Error("unexpected loop crash"));
+    const stopSpy = vi.fn().mockResolvedValue(undefined);
+
+    const mockSupervisor = {
+      start: startSpy,
+      runLoop: runLoopSpy,
+      stop: stopSpy
+    } as unknown as BubbleSupervisor;
+
+    const createSupervisorMock = vi.fn().mockReturnValue(mockSupervisor);
+    const resolveBubbleMock = vi.fn().mockResolvedValue({
+      bubbleId: "b_crash",
+      bubblePaths: {
+        worktreePath: "/tmp/worktree"
+      }
+    });
+
+    const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+
+    const exitCode = await runBubbleSupervisorCommand(
+      ["--id", "b_crash"],
+      "/tmp",
+      {
+        resolveBubbleById: resolveBubbleMock as unknown as typeof resolveBubbleById,
+        createBubbleSupervisor: createSupervisorMock as unknown as typeof createBubbleSupervisor
+      }
+    );
+
+    stderrSpy.mockRestore();
+
+    expect(exitCode).toBe(1);
+    expect(stopSpy).toHaveBeenCalled();
+  });
 });

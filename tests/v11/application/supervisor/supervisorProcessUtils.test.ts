@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   classifyAgentEventKind,
   cleanupSupervisorPidFile,
+  isSupervisorRunning,
   terminateSupervisorProcess,
   writeSupervisorHeartbeatFile,
   writeSupervisorPidFile
@@ -88,5 +89,21 @@ describe("supervisorProcessUtils", () => {
 
     const notFound = await terminateSupervisorProcess(TEST_DIR, "b_util_nonexistent", killSpy);
     expect(notFound).toBe(false);
+  });
+
+  it("checks isSupervisorRunning and cleans up stale PID if process is dead", async () => {
+    const pidPath = join(TEST_DIR, ".pairflow", "bubbles", "b_util_01", "supervisor.pid");
+    // Write own PID (which is alive)
+    await writeFile(pidPath, String(process.pid), "utf-8");
+    const running = await isSupervisorRunning(TEST_DIR, "b_util_01");
+    expect(running).toBe(true);
+
+    // Write a dead PID (e.g. 99999999)
+    await writeFile(pidPath, "99999999", "utf-8");
+    const deadRunning = await isSupervisorRunning(TEST_DIR, "b_util_01");
+    expect(deadRunning).toBe(false);
+
+    // Stale PID file should have been cleaned up
+    await expect(readFile(pidPath, "utf-8")).rejects.toThrow();
   });
 });
