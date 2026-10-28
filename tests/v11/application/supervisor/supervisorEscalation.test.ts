@@ -26,6 +26,9 @@ describe("buildDshCordisPatchYaml compaction & dynamic context", () => {
     expect(yaml).toContain("- id: compaction-basic");
     expect(yaml).toContain("thresholdRatio: 0.85");
     expect(yaml).toContain("headroomTokens: 4096");
+    expect(yaml).toContain('id: "pairflow-implementer"');
+    expect(yaml).toContain('id: "pairflow-reviewer"');
+    expect(yaml).toContain('id: "pairflow-meta-reviewer"');
     expect(yaml).not.toContain("262144");
   });
 });

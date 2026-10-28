@@ -194,6 +194,10 @@ export function buildDshCordisPatchYaml(
   }
   if (localModelIds.size === 0) {
     localModelIds.add("pairflow-local");
+  } else {
+    localModelIds.add("pairflow-implementer");
+    localModelIds.add("pairflow-reviewer");
+    localModelIds.add("pairflow-meta-reviewer");
   }
   const lmStudioBaseUrl =
     options?.baseUrl ??
