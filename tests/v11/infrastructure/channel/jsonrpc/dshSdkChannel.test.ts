@@ -443,4 +443,75 @@ describe("DshSdkChannel", () => {
     expect(spawnCount).toBe(2);
     expect(channel.isAlive()).toBe(true);
   });
+
+  it("times out on idle inactivity but stays alive when activity is emitted", async () => {
+    let currentMock: MockProcessControls | null = null;
+    let pendingWaitFrameId: string | number | null = null;
+
+    const spawnSpy = vi.fn().mockImplementation(() => {
+      const mock = createMockProcess();
+      currentMock = mock;
+
+      mock.stdin.on("data", (chunk: Buffer) => {
+        const frame = parseFrame(chunk);
+        if (frame.method === "initialize") {
+          mock.stdout.write(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: frame.id,
+              result: { serverInfo: { name: "dsh-sdk", version: "1.0" } }
+            }) + "\n"
+          );
+        } else if (frame.method === "session/wait") {
+          pendingWaitFrameId = frame.id ?? null;
+          // Hold the wait open
+        }
+      });
+
+      return mock.child;
+    });
+
+    const channel = new DshSdkChannel({
+      processSpawn: spawnSpy as unknown as ProcessSpawnPort,
+      defaultIdleTimeoutMs: 50 // 50ms idle timeout for test
+    });
+
+    await channel.initialize({ cwd: "/workspace" });
+
+    // Test: times out when no activity happens within idle timeout
+    await expect(channel.wait("s1")).rejects.toThrow(/DSH_IDLE_TIMEOUT/);
+
+    // Test: stays alive when activity happens
+    let resolved = false;
+    const waitPromise = channel.wait("s2", { idleTimeoutMs: 100 }).then(() => {
+      resolved = true;
+    });
+
+    // Send activity chunks before idleTimeout expires
+    setTimeout(() => {
+      currentMock!.stdout.write(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          method: "session.event",
+          params: { sessionId: "s2", event: { type: "thought" } }
+        }) + "\n"
+      );
+    }, 40);
+
+    setTimeout(() => {
+      // Resolve the wait from mock server
+      if (pendingWaitFrameId !== null) {
+        currentMock!.stdout.write(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: pendingWaitFrameId,
+            result: {}
+          }) + "\n"
+        );
+      }
+    }, 80);
+
+    await waitPromise;
+    expect(resolved).toBe(true);
+  });
 });

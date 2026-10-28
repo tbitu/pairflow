@@ -50,6 +50,7 @@ export interface AgentChannelPromptResult {
 
 export interface AgentChannelWaitOptions {
   timeoutMs?: number | undefined;
+  idleTimeoutMs?: number | undefined;
   signal?: AbortSignal | undefined;
 }
 

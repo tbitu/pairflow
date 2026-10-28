@@ -417,6 +417,12 @@ export class BubbleSupervisor {
     }
 
     try {
+      await this.writeHeartbeat();
+    } catch {
+      // Ignored
+    }
+
+    try {
       await cleanupSupervisorPidFile(this.repoPath, this.bubbleId);
     } catch {
       // Ignored

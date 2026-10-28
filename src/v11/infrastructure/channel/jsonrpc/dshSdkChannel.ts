@@ -39,6 +39,7 @@ export interface DshSdkChannelOptions {
   env?: NodeJS.ProcessEnv | undefined;
   defaultRequestTimeoutMs?: number | undefined;
   defaultWaitTimeoutMs?: number | undefined;
+  defaultIdleTimeoutMs?: number | undefined;
   onStderr?: ((data: string) => void) | undefined;
   rpcClientOptions?: JsonRpcStdioClientOptions | undefined;
 }
@@ -51,6 +52,7 @@ export class DshSdkChannel implements AgentChannelPort {
   private readonly env?: NodeJS.ProcessEnv | undefined;
   private readonly defaultRequestTimeoutMs: number;
   private readonly defaultWaitTimeoutMs: number;
+  private readonly defaultIdleTimeoutMs: number;
   private readonly onStderr?: ((data: string) => void) | undefined;
   private readonly rpcClientOptions?: JsonRpcStdioClientOptions | undefined;
 
@@ -61,6 +63,7 @@ export class DshSdkChannel implements AgentChannelPort {
   private processExited = false;
   private lastExitCode: number | null = null;
   private readonly recentStderr: string[] = [];
+  private lastActivityAt = Date.now();
 
   private readonly sessionStatuses = new Map<string, "idle" | "running">();
   private readonly eventListeners = new Set<(envelope: AgentChannelEventEnvelope) => void>();
@@ -73,7 +76,8 @@ export class DshSdkChannel implements AgentChannelPort {
     this.processSpawn = options.processSpawn ?? nodeProcessSpawn;
     this.env = options.env;
     this.defaultRequestTimeoutMs = options.defaultRequestTimeoutMs ?? 60_000;
-    this.defaultWaitTimeoutMs = options.defaultWaitTimeoutMs ?? 1_800_000;
+    this.defaultWaitTimeoutMs = options.defaultWaitTimeoutMs ?? 0;
+    this.defaultIdleTimeoutMs = options.defaultIdleTimeoutMs ?? 1_800_000;
     this.onStderr = options.onStderr;
     this.rpcClientOptions = options.rpcClientOptions;
   }
@@ -141,13 +145,8 @@ export class DshSdkChannel implements AgentChannelPort {
   }
 
   private spawnChildProcess(cwd: string): ProcessSpawnPipeChild {
-    const args = ["--profile", "sdk"];
-    if (this.patchFilePath !== undefined && this.patchFilePath.trim().length > 0) {
-      args.push("--patch", this.patchFilePath.trim());
-    }
-    if (this.extraArgs.length > 0) {
-      args.push(...this.extraArgs);
-    }
+    const patchArgs = this.patchFilePath?.trim() ? ["--patch", this.patchFilePath.trim()] : [];
+    const args = ["--profile", "sdk", ...patchArgs, ...this.extraArgs];
 
     const existingNodeOptions = this.env?.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "";
     const nodeOptions = existingNodeOptions.includes("--max-old-space-size")
@@ -179,6 +178,7 @@ export class DshSdkChannel implements AgentChannelPort {
 
     if (child.stderr) {
       child.stderr.on("data", (chunk: Buffer | string) => {
+        this.lastActivityAt = Date.now();
         const text = typeof chunk === "string" ? chunk : chunk.toString("utf-8");
         const lines = text.split("\n");
         for (const line of lines) {
@@ -235,6 +235,7 @@ export class DshSdkChannel implements AgentChannelPort {
       contentBlocks = [{ type: "text", text: "" }];
     }
 
+    this.lastActivityAt = Date.now();
     this.sessionStatuses.set(input.sessionId, "running");
     this.notifyStatusListeners({
       sessionId: input.sessionId,
@@ -276,15 +277,49 @@ export class DshSdkChannel implements AgentChannelPort {
   async wait(sessionId: string, options?: AgentChannelWaitOptions): Promise<void> {
     this.assertOperational();
 
-    const waitTimeoutMs = options?.timeoutMs ?? this.defaultWaitTimeoutMs;
-    await this.rpcClient!.request<Record<string, unknown>>(
-      "session/wait",
-      { sessionId },
-      {
-        timeoutMs: waitTimeoutMs,
-        signal: options?.signal
+    this.lastActivityAt = Date.now();
+    const explicitTimeoutMs = options?.timeoutMs ?? this.defaultWaitTimeoutMs;
+    const idleTimeoutMs = options?.idleTimeoutMs ?? this.defaultIdleTimeoutMs;
+
+    const abortController = new AbortController();
+    const forwardSignal = options?.signal;
+    if (forwardSignal) {
+      if (forwardSignal.aborted) {
+        abortController.abort(forwardSignal.reason);
+      } else {
+        forwardSignal.addEventListener("abort", () => abortController.abort(forwardSignal.reason), { once: true });
       }
-    );
+    }
+
+    let intervalTimer: NodeJS.Timeout | null = null;
+    if (idleTimeoutMs > 0 && Number.isFinite(idleTimeoutMs)) {
+      const checkIntervalMs = Math.min(10_000, Math.max(1000, Math.floor(idleTimeoutMs / 6)));
+      intervalTimer = setInterval(() => {
+        if (Date.now() - this.lastActivityAt >= idleTimeoutMs) {
+          abortController.abort(
+            new DshSdkChannelError(
+              `DSH_IDLE_TIMEOUT: Agent session '${sessionId}' was idle with no activity for ${idleTimeoutMs}ms. context: session=${sessionId}`
+            )
+          );
+        }
+      }, checkIntervalMs);
+    }
+
+    try {
+      await this.rpcClient!.request<Record<string, unknown>>(
+        "session/wait",
+        { sessionId },
+        { timeoutMs: explicitTimeoutMs, signal: abortController.signal }
+      );
+    } catch (err: unknown) {
+      if (abortController.signal.aborted) {
+        const msg = abortController.signal.reason instanceof Error ? abortController.signal.reason.message : String(abortController.signal.reason);
+        throw new DshSdkChannelError(`DSH_WAIT_ABORTED: Wait was aborted: ${msg}. context: session=${sessionId}`);
+      }
+      throw err;
+    } finally {
+      if (intervalTimer) clearInterval(intervalTimer);
+    }
 
     this.sessionStatuses.set(sessionId, "idle");
     this.notifyStatusListeners({
@@ -382,6 +417,7 @@ export class DshSdkChannel implements AgentChannelPort {
     }
 
     const payload = params as Record<string, unknown>;
+    this.lastActivityAt = Date.now();
 
     if (method === "session.event") {
       const sessionId = typeof payload.sessionId === "string" ? payload.sessionId : "";

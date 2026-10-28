@@ -74,8 +74,10 @@ export function createBubbleSupervisor(
   const logPipeline = new BubbleLogPipeline(bubbleId, {
     logDir: join(repoPath, ".pairflow", "bubbles", bubbleId, "logs")
   });
+  const watchdogMinutes = bubbleConfig?.watchdog_timeout_minutes ?? 30;
   const channel = new DshSdkChannel({
     patchFilePath,
+    defaultIdleTimeoutMs: watchdogMinutes * 60_000,
     onStderr: (data) => {
       void logPipeline.append({
         bubbleId,
