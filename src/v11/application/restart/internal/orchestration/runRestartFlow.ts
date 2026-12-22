@@ -2,6 +2,7 @@ import type { RestartBubbleResult } from "../../restartCommandContract.js";
 import type { NormalizedRestartBubbleInput } from "../preparation/restartCommandInputNormalization.js";
 import type { ResolvedRestartBubbleDependencies } from "../preparation/restartCommandDependencyResolution.js";
 import { createRestartBubbleError } from "../error/restartCommandRuntime.js";
+import { terminateSupervisorProcess } from "../../../supervisor/supervisorProcessUtils.js";
 
 async function assertRemoteStartedRestartUnsupported(input: {
   resolved: Awaited<ReturnType<ResolvedRestartBubbleDependencies["resolveBubbleById"]>>;
@@ -55,6 +56,7 @@ export async function runRestartFlow(
   const terminated = await dependencies.terminateBubbleTmuxSession({
     bubbleId: resolved.bubbleId
   });
+  await terminateSupervisorProcess(resolved.repoPath, resolved.bubbleId);
   const removed = await dependencies.removeRuntimeSession({
     sessionsPath: resolved.bubblePaths.sessionsPath,
     bubbleId: resolved.bubbleId

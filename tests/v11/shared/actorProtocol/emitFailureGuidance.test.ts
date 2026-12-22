@@ -89,9 +89,8 @@ describe("emitFailureGuidance", () => {
   });
 
   it("names only resolvable recipe roots", () => {
-    expect(emitRecipeLocationLine).toContain("~/.reasonix/skills");
-    expect(emitRecipeLocationLine).toContain("~/.config/opencode/skills");
-    expect(emitRecipeLocationLine).toContain("~/.opencode/skills");
+    expect(emitRecipeLocationLine).toContain("~/.dsh/skills");
+    expect(emitRecipeLocationLine).toContain(".dsh/skills");
     expect(emitRecipeLocationLine).toContain("~/.claude/skills");
     expect(emitRecipeLocationLine).toContain("~/.gemini/config/skills");
     // `~/.agents/skills` is not an install destination, so the

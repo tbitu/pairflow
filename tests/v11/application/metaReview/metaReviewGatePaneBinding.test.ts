@@ -26,7 +26,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:00:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_missing_builder/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     });
 
     expect(result).toEqual({
@@ -54,7 +54,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:00:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_missing_respawn/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     });
 
     expect(result).toEqual({
@@ -89,7 +89,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:00:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_no_runtime/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     });
 
     expect(result).toEqual({
@@ -124,7 +124,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:00:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_durable_handoff/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     });
 
     expect(result).toEqual({
@@ -162,7 +162,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:00:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_invalid_updated_without_record/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     });
 
     expect(result).toEqual({
@@ -220,7 +220,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:00:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_mcp_policy/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode",
+      metaReviewerAgent: "dsh",
       metaReviewerMcpPolicy: "enabled"
     });
 
@@ -257,9 +257,9 @@ describe("metaReviewGatePaneBinding", () => {
             bubbleConfig: {
               pairflow_command_profile: "external",
               agents: {
-                implementer: "opencode",
-                reviewer: "opencode",
-                meta_reviewer: "opencode"
+                implementer: "dsh",
+                reviewer: "dsh",
+                meta_reviewer: "dsh"
               },
               role_mcp: {
                 implementer: "disabled",
@@ -335,7 +335,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:00:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_legacy_workspace/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     });
 
     expect(result).toEqual({
@@ -394,7 +394,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:05:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_clone_fallback_forbidden/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     });
 
     expect(result).toEqual({
@@ -454,7 +454,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:10:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_respawn_fail/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode",
+      metaReviewerAgent: "dsh",
       metaReviewerMcpPolicy: "enabled"
     });
 
@@ -502,7 +502,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:12:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_notify_missing_after_respawn/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode",
+      metaReviewerAgent: "dsh",
       metaReviewerMcpPolicy: "enabled"
     });
 
@@ -570,7 +570,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:15:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_notify_forwarding/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode",
+      metaReviewerAgent: "dsh",
       metaReviewerMcpPolicy: "enabled"
     });
 
@@ -640,7 +640,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:15:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_notify_opencode/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode",
+      metaReviewerAgent: "dsh",
       metaReviewerMcpPolicy: "enabled"
     });
 
@@ -703,7 +703,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:20:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_notify_runner_fallback/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "opencode",
+      metaReviewerAgent: "dsh",
       metaReviewerMcpPolicy: "enabled"
     });
 
@@ -750,7 +750,24 @@ describe("metaReviewGatePaneBinding", () => {
             respawnPaneCommand,
             deactivateOtherRolePanes,
             waitForPaneReady,
-            sendSubmissionRequestMessage
+            sendSubmissionRequestMessage,
+            resolveAgentPaneAdapter: () => ({
+              name: "dsh",
+              waitForReady: waitForPaneReady,
+              findLastPromptIndex: () => -1,
+              hasVisiblePrompt: () => true,
+              acceptTrustPrompt: async () => false,
+              isBusy: () => false,
+              clearSession: async () => true,
+              resolvePasteOptions: () => ({ collapseNewlines: true }),
+              supportsConcurrentPanes: true,
+              startupPromptDelivery: "none",
+              trustPromptHandling: "none",
+              postEmitInterruption: "none",
+              startupPasteSettleMs: 4000,
+              minimalPastedGuidance: true,
+              planWatchBackend: "dsh"
+            })
           }
         }
       },
@@ -760,14 +777,14 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:20:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_reasonix_01/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "reasonix",
+      metaReviewerAgent: "dsh",
       metaReviewerMcpPolicy: "enabled",
-      configureRoleAgent: (role) => (role === "implementer" ? "reasonix" : "opencode")
+      configureRoleAgent: (role) => (role === "implementer" ? "dsh" : "dsh")
     });
 
     expect(deactivateOtherRolePanes).not.toHaveBeenCalled();
     expect(respawnPaneCommand).toHaveBeenCalledTimes(1);
-    expect(waitForPaneReady).toHaveBeenCalledWith("reasonix", expect.objectContaining({
+    expect(waitForPaneReady).toHaveBeenCalledWith("dsh", expect.objectContaining({
       targetPane: "pf-b_meta_review_gate_reasonix_01:0.3"
     }));
     // Only one submission: the meta-review run request. No unconditional watchdog nudge.
@@ -833,7 +850,24 @@ describe("metaReviewGatePaneBinding", () => {
             respawnPaneCommand,
             deactivateOtherRolePanes,
             waitForPaneReady,
-            sendSubmissionRequestMessage
+            sendSubmissionRequestMessage,
+            resolveAgentPaneAdapter: () => ({
+              name: "dsh",
+              waitForReady: waitForPaneReady,
+              findLastPromptIndex: () => -1,
+              hasVisiblePrompt: () => true,
+              acceptTrustPrompt: async () => false,
+              isBusy: () => false,
+              clearSession: async () => true,
+              resolvePasteOptions: () => ({ collapseNewlines: true }),
+              supportsConcurrentPanes: true,
+              startupPromptDelivery: "none",
+              trustPromptHandling: "none",
+              postEmitInterruption: "none",
+              startupPasteSettleMs: 4000,
+              minimalPastedGuidance: true,
+              planWatchBackend: "dsh"
+            })
           }
         }
       },
@@ -843,7 +877,7 @@ describe("metaReviewGatePaneBinding", () => {
       now: new Date("2026-04-13T00:20:00.000Z"),
       taskArtifactPath: "/repo/.pairflow/bubbles/b_meta_review_gate_reasonix_not_ready/artifacts/task.md",
       pairflowCommandProfile: "external",
-      metaReviewerAgent: "reasonix",
+      metaReviewerAgent: "dsh",
       metaReviewerMcpPolicy: "enabled"
     });
 

@@ -91,11 +91,16 @@ function parseSkills(value: string): PairflowSkillName[] {
 }
 
 function parseTargetDir(value: string): SkillInstallTargetDir {
-  if (value === ".opencode" || value === ".reasonix" || value === ".gemini") {
+  if (
+    value === ".dsh"
+    || value === ".opencode"
+    || value === ".reasonix"
+    || value === ".gemini"
+  ) {
     return value;
   }
   throw new SkillsInstallError(
-    `Unsupported target dir: ${value}. Supported target dirs: .opencode, .reasonix, .gemini`
+    `Unsupported target dir: ${value}. Supported target dirs: .dsh, .opencode, .reasonix, .gemini`
   );
 }
 
@@ -103,7 +108,7 @@ export function parseSkillsInstallCommandOptions(
   args: string[]
 ): SkillsInstallCommandOptions {
   let skills: PairflowSkillName[] = [...supportedPairflowSkillNames];
-  let targetDir: SkillInstallTargetDir = ".opencode";
+  let targetDir: SkillInstallTargetDir = ".dsh";
   let linkOther = false;
   let dryRun = false;
   let force = false;
@@ -182,6 +187,7 @@ function defaultSourceRootCandidates(): string[] {
   const moduleDir = dirname(fileURLToPath(import.meta.url));
   const packageRoot = resolve(moduleDir, "../../../..");
   return [
+    join(packageRoot, ".dsh", "skills"),
     join(packageRoot, ".opencode", "skills"),
     // Backward-compatible fallback while repository-local source layout transitions.
     join(packageRoot, ".claude", "skills")
@@ -214,11 +220,11 @@ export function getSkillsInstallHelpText(): string {
     "Options:",
     "  --skills all|UsePairflow|CreatePairflowSpec|ExecutePairflowPlan[,<name>...]",
     "      Skills to install. Default: all",
-    "  --target-dir .opencode|.reasonix|.gemini",
-    "      Global agent directory under $HOME. Default: .opencode",
-    "      (.reasonix maps to $HOME/.reasonix/skills; .gemini maps to $HOME/.gemini/config/skills)",
+    "  --target-dir .dsh|.opencode|.reasonix|.gemini",
+    "      Global agent directory under $HOME. Default: .dsh",
+    "      (.dsh maps to $HOME/.dsh/skills; .gemini maps to $HOME/.gemini/config/skills)",
     "  --link-other [true|false]",
-    "      Link selected skills into all other agent directories (.claude, .codex, .copilot, .gemini, .reasonix). Default: false",
+    "      Link selected skills into all other agent directories (.claude, .codex, .copilot, .dsh, .gemini, .reasonix). Default: false",
     "  --force",
     "      Replace unsafe existing selected managed paths.",
     "  --dry-run",

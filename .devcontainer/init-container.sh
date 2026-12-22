@@ -21,13 +21,11 @@ if [ "$(id -u)" -eq 0 ]; then
     [ -d /.pairflow-worktrees ] && chmod -R a+rwX /.pairflow-worktrees 2>/dev/null || true
 
     # In Rootless Docker or when running as root, link /root state to the persistent volumes under /home/vscode
-    mkdir -p /home/vscode/.reasonix /home/vscode/.config/opencode /home/vscode/.opencode /home/vscode/.gemini /home/vscode/.npm /home/vscode/.local/share/pnpm /home/vscode/.npm-global
+    mkdir -p /home/vscode/.dsh /home/vscode/.gemini /home/vscode/.npm /home/vscode/.local/share/pnpm /home/vscode/.npm-global
     chmod -R a+rwx /home/vscode 2>/dev/null || true
 
     mkdir -p /root/.config /root/.local/share
-    [ -L /root/.reasonix ] || ln -sfn /home/vscode/.reasonix /root/.reasonix
-    [ -L /root/.config/opencode ] || ln -sfn /home/vscode/.config/opencode /root/.config/opencode
-    [ -L /root/.opencode ] || ln -sfn /home/vscode/.opencode /root/.opencode
+    [ -L /root/.dsh ] || ln -sfn /home/vscode/.dsh /root/.dsh
     [ -L /root/.gemini ] || ln -sfn /home/vscode/.gemini /root/.gemini
     [ -L /root/.local/share/pnpm ] || ln -sfn /home/vscode/.local/share/pnpm /root/.local/share/pnpm
     [ -L /root/.npm ] || ln -sfn /home/vscode/.npm /root/.npm
@@ -107,131 +105,40 @@ fi
 # Ensure pnpm handles cross-volume links gracefully inside containers
 pnpm config set package-import-method copy 2>/dev/null || true
 
-# 2. Setup Reasonix Persistent State & API Keys
-echo "[2/4] Initializing Reasonix configuration and credentials..."
-mkdir -p "${USER_HOME}/.reasonix" "${USER_HOME}/.gemini"
-REASONIX_ENV="${USER_HOME}/.reasonix/.env"
-touch "${REASONIX_ENV}"
-chmod 666 "${REASONIX_ENV}"
+# 2. Setup DeepSeek Harness (dsh) Persistent State & API Keys
+echo "[2/3] Initializing DeepSeek Harness (dsh) configuration and credentials..."
+mkdir -p "${USER_HOME}/.dsh" "${USER_HOME}/.gemini"
+DSH_ENV="${USER_HOME}/.dsh/.env"
+touch "${DSH_ENV}"
+chmod 666 "${DSH_ENV}"
 
-# Forward host API keys into ~/.reasonix/.env if provided and not yet present
-if [ -n "${DEEPSEEK_API_KEY:-}" ] && ! grep -q "^DEEPSEEK_API_KEY=" "${REASONIX_ENV}"; then
-    echo "DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}" >> "${REASONIX_ENV}"
-    echo "✓ Populated DEEPSEEK_API_KEY into ${REASONIX_ENV}"
+# Forward host API keys into ~/.dsh/.env if provided and not yet present
+if [ -n "${DEEPSEEK_API_KEY:-}" ] && ! grep -q "^DEEPSEEK_API_KEY=" "${DSH_ENV}"; then
+    echo "DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}" >> "${DSH_ENV}"
+    echo "✓ Populated DEEPSEEK_API_KEY into ${DSH_ENV}"
 fi
 
-if [ -n "${OPENAI_API_KEY:-}" ] && ! grep -q "^OPENAI_API_KEY=" "${REASONIX_ENV}"; then
-    echo "OPENAI_API_KEY=${OPENAI_API_KEY}" >> "${REASONIX_ENV}"
-    echo "✓ Populated OPENAI_API_KEY into ${REASONIX_ENV}"
+if [ -n "${OPENAI_API_KEY:-}" ] && ! grep -q "^OPENAI_API_KEY=" "${DSH_ENV}"; then
+    echo "OPENAI_API_KEY=${OPENAI_API_KEY}" >> "${DSH_ENV}"
+    echo "✓ Populated OPENAI_API_KEY into ${DSH_ENV}"
 fi
 
-# Pre-acknowledge YOLO mode so autonomous loop agents never prompt interactively
-REASONIX_YOLO="${USER_HOME}/.reasonix/yolo-acknowledged.json"
-if [ ! -f "${REASONIX_YOLO}" ]; then
-    printf '{"acknowledged_at":"%s"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo 2026-01-01T00:00:00Z)" > "${REASONIX_YOLO}"
-    echo "✓ Pre-acknowledged Reasonix YOLO mode in ${REASONIX_YOLO}"
+if ! grep -q "^LMSTUDIO_API_KEY=" "${DSH_ENV}"; then
+    echo "LMSTUDIO_API_KEY=${LMSTUDIO_API_KEY:-lm-studio}" >> "${DSH_ENV}"
 fi
 
-REASONIX_CONFIG="${USER_HOME}/.reasonix/config.toml"
-if [ ! -f "${REASONIX_CONFIG}" ]; then
-    cat <<'EOF' > "${REASONIX_CONFIG}"
-# Reasonix configuration for Pairflow Devcontainer
-default_model = "deepseek-flash"
+chmod -R a+rwX "${USER_HOME}/.dsh" /home/vscode/.dsh "${USER_HOME}/.gemini" /home/vscode/.gemini 2>/dev/null || true
 
-[permissions]
-mode = "allow"
-
-[sandbox]
-bash = "off"
-network = true
-
-[[providers]]
-name = "local"
-kind = "openai"
-base_url = "http://127.0.0.1:1235/v1"
-models = ["pairflow-implementer", "pairflow-reviewer", "pairflow-meta-reviewer"]
-
-[[providers]]
-name = "deepseek"
-kind = "openai"
-base_url = "https://api.deepseek.com"
-model = "deepseek-flash"
-api_key_env = "DEEPSEEK_API_KEY"
-EOF
-    echo "✓ Generated default ${REASONIX_CONFIG}"
-elif grep -q 'bash = "enforce"' "${REASONIX_CONFIG}"; then
-    sed -i 's/bash = "enforce"/bash = "off"/g' "${REASONIX_CONFIG}"
-    echo "✓ Updated ${REASONIX_CONFIG} sandbox bash to \"off\""
+# 3. Ensure Pairflow Agent Skills (dsh, Claude, Gemini, etc.)
+echo "[3/3] Ensuring Pairflow agent skills are present in agent global roots..."
+if [ ! -d "${USER_HOME}/.dsh/skills/UsePairflow" ]; then
+    pairflow skills install --skills all --target-dir .dsh --link-other --force
 fi
 
-# Ensure existing Reasonix configs use deepseek-flash as default model
-for cfg in "${USER_HOME}/.reasonix/config.toml" "/home/vscode/.reasonix/config.toml"; do
-    if [ -f "$cfg" ] && grep -q 'default_model = ".*pairflow-implementer.*"' "$cfg"; then
-        sed -i 's/default_model = ".*pairflow-implementer.*"/default_model = "deepseek-flash"/g' "$cfg"
-        echo "✓ Updated $cfg default_model to \"deepseek-flash\""
-    fi
-done
-
-chmod -R a+rwX "${USER_HOME}/.reasonix" /home/vscode/.reasonix "${USER_HOME}/.gemini" /home/vscode/.gemini 2>/dev/null || true
-
-# 3. Setup Opencode Persistent Configuration
-echo "[3/4] Initializing Opencode configuration..."
-mkdir -p "${USER_HOME}/.config/opencode"
-OPENCODE_CONFIG="${USER_HOME}/.config/opencode/opencode.jsonc"
-if [ ! -f "${OPENCODE_CONFIG}" ]; then
-    cat <<'EOF' > "${OPENCODE_CONFIG}"
-{
-  "$schema": "https://opencode.ai/config.json",
-  "lsp": true,
-  "permission": "allow",
-  "provider": {
-    "lmstudio": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Host Local Inference",
-      "options": {
-        "baseURL": "http://127.0.0.1:1235/v1",
-        "headerTimeout": 600000,
-        "chunkTimeout": 1800000,
-        "timeout": 3600000
-      },
-      "models": {
-        "pairflow-implementer": { "name": "Pairflow Implementer" },
-        "pairflow-reviewer": { "name": "Pairflow Reviewer" },
-        "pairflow-meta-reviewer": { "name": "Pairflow Meta Reviewer" }
-      }
-    }
-  },
-  "providers": {
-    "lmstudio": {
-      "name": "Host Local Inference",
-      "settings": {
-        "baseURL": "http://127.0.0.1:1235/v1"
-      },
-      "models": {
-        "pairflow-implementer": { "name": "Pairflow Implementer" },
-        "pairflow-reviewer": { "name": "Pairflow Reviewer" },
-        "pairflow-meta-reviewer": { "name": "Pairflow Meta Reviewer" }
-      }
-    }
-  }
-}
-EOF
-    echo "✓ Generated default ${OPENCODE_CONFIG}"
-fi
-chmod -R a+rwX "${USER_HOME}/.config/opencode" /home/vscode/.config/opencode 2>/dev/null || true
-
-# 4. Ensure Pairflow Agent Skills (Opencode, Reasonix, Claude, Gemini, etc.)
-echo "[4/4] Ensuring Pairflow agent skills are present in agent global roots..."
-if [ ! -d "${USER_HOME}/.opencode/skills/UsePairflow" ]; then
-    pairflow skills install --skills all --target-dir .opencode --link-other --force
-fi
-
-if [ -d "${USER_HOME}/.opencode/skills" ]; then
-    mkdir -p "${USER_HOME}/.config/opencode"
-    ln -sfn "${USER_HOME}/.opencode/skills" "${USER_HOME}/.config/opencode/skills"
-    echo "✓ Linked canonical Opencode skills: ${USER_HOME}/.config/opencode/skills -> ${USER_HOME}/.opencode/skills"
+if [ -d "${USER_HOME}/.dsh/skills" ]; then
+    echo "✓ Pairflow skills ready at ${USER_HOME}/.dsh/skills"
 else
-    echo "ERROR: Pairflow skills missing at ${USER_HOME}/.opencode/skills after installation." >&2
+    echo "ERROR: Pairflow skills missing at ${USER_HOME}/.dsh/skills after installation." >&2
     exit 1
 fi
 

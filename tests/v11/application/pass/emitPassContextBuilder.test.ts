@@ -79,15 +79,15 @@ describe("emitPassContextBuilder", () => {
             round: 2
           },
           handoff: {
-            senderAgent: "opencode",
+            senderAgent: "dsh",
             senderRole: "reviewer",
-            recipientAgent: "opencode",
+            recipientAgent: "dsh",
             recipientRole: "implementer",
             envelopeRound: 2,
             nextRound: 3
           },
-          implementer: "opencode",
-          reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh"
         }) as never,
       preparePassRouting: async (routingInput, routingDependencies) => {
         capturedRoutingInput = routingInput;
@@ -179,15 +179,15 @@ describe("emitPassContextBuilder", () => {
             round: 1
           },
           handoff: {
-            senderAgent: "opencode",
+            senderAgent: "dsh",
             senderRole: "implementer",
-            recipientAgent: "opencode",
+            recipientAgent: "dsh",
             recipientRole: "reviewer",
             envelopeRound: 1,
             nextRound: 1
           },
-          implementer: "opencode",
-          reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh"
         }) as never,
       preparePassRouting: async (routingInput) => {
         capturedRoutingInput = routingInput;
@@ -285,15 +285,15 @@ describe("emitPassContextBuilder", () => {
               round: 2
             },
             handoff: {
-              senderAgent: "opencode",
+              senderAgent: "dsh",
               senderRole: "reviewer",
-              recipientAgent: "opencode",
+              recipientAgent: "dsh",
               recipientRole: "implementer",
               envelopeRound: 2,
               nextRound: 3
             },
-            implementer: "opencode",
-            reviewer: "opencode"
+            implementer: "dsh",
+            reviewer: "dsh"
           }) as never,
         preparePassRouting: async () =>
           ({
@@ -374,15 +374,15 @@ describe("emitPassContextBuilder", () => {
               round: 2
             },
             handoff: {
-              senderAgent: "opencode",
+              senderAgent: "dsh",
               senderRole: "reviewer",
-              recipientAgent: "opencode",
+              recipientAgent: "dsh",
               recipientRole: "implementer",
               envelopeRound: 2,
               nextRound: 3
             },
-            implementer: "opencode",
-            reviewer: "opencode"
+            implementer: "dsh",
+            reviewer: "dsh"
           }) as never,
         preparePassRouting: async () =>
           ({
@@ -464,15 +464,15 @@ describe("emitPassContextBuilder", () => {
               round: 2
             },
             handoff: {
-              senderAgent: "opencode",
+              senderAgent: "dsh",
               senderRole: "reviewer",
-              recipientAgent: "opencode",
+              recipientAgent: "dsh",
               recipientRole: "implementer",
               envelopeRound: 2,
               nextRound: 3
             },
-            implementer: "opencode",
-            reviewer: "opencode"
+            implementer: "dsh",
+            reviewer: "dsh"
           }) as never,
         preparePassRouting: async () =>
           ({
@@ -561,15 +561,15 @@ describe("emitPassContextBuilder", () => {
               round: 3
             },
             handoff: {
-              senderAgent: "opencode",
+              senderAgent: "dsh",
               senderRole: "reviewer",
-              recipientAgent: "opencode",
+              recipientAgent: "dsh",
               recipientRole: "implementer",
               envelopeRound: 3,
               nextRound: 4
             },
-            implementer: "opencode",
-            reviewer: "opencode"
+            implementer: "dsh",
+            reviewer: "dsh"
           }) as never,
         preparePassRouting: async () =>
           ({
@@ -654,15 +654,15 @@ describe("emitPassContextBuilder", () => {
               active_role: "implementer"
             },
             handoff: {
-              senderAgent: "opencode",
+              senderAgent: "dsh",
               senderRole: "implementer",
-              recipientAgent: "opencode",
+              recipientAgent: "dsh",
               recipientRole: "reviewer",
               envelopeRound: 2,
               nextRound: 2
             },
-            implementer: "opencode",
-            reviewer: "opencode"
+            implementer: "dsh",
+            reviewer: "dsh"
           }) as never,
         preparePassRouting: async () =>
           ({
@@ -747,15 +747,15 @@ describe("emitPassContextBuilder", () => {
               active_role: "implementer"
             },
             handoff: {
-              senderAgent: "opencode",
+              senderAgent: "dsh",
               senderRole: "implementer",
-              recipientAgent: "opencode",
+              recipientAgent: "dsh",
               recipientRole: "reviewer",
               envelopeRound: 2,
               nextRound: 2
             },
-            implementer: "opencode",
-            reviewer: "opencode"
+            implementer: "dsh",
+            reviewer: "dsh"
           }) as never,
         preparePassRouting: async () =>
           ({
@@ -842,15 +842,15 @@ describe("emitPassContextBuilder", () => {
               meta_review_consecutive_clean_runs_required: 1,
             },
             handoff: {
-              senderAgent: "opencode",
+              senderAgent: "dsh",
               senderRole: "implementer",
-              recipientAgent: "opencode",
+              recipientAgent: "dsh",
               recipientRole: "meta_reviewer",
               envelopeRound: 2,
               nextRound: 2
             },
-            implementer: "opencode",
-            reviewer: "opencode"
+            implementer: "dsh",
+            reviewer: "dsh"
           }) as never,
         preparePassRouting: async () =>
           ({

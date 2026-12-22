@@ -1,178 +1,41 @@
 # Agent Runtime Profiles
 
-Pairflow supports multiple coding agents as bubble role agents (`implementer`,
-`reviewer`, `meta_reviewer`). The supported set is declared in
-`src/contracts/kernel/agentIdentity.ts` (`agentNames`), and every behavior that
-differs between agents is expressed as a **per-agent runtime profile** in
-`src/v11/shared/agent/agentRuntimeProfiles.ts` instead of scattered
-`agentName === "opencode"` checks.
+Pairflow standardizes on **DeepSeek Harness (`dsh`)** as the unified coding agent harness for bubble role agents (`implementer`, `reviewer`, `meta_reviewer`). The supported agent set is declared in `src/contracts/kernel/agentIdentity.ts` (`agentNames = ["dsh"] as const`), and agent runtime behaviors are registered in `src/v11/shared/agent/agentRuntimeProfiles.ts`.
 
-Supported agents today:
+## Supported Agent: DeepSeek Harness (`dsh`)
 
-- `opencode` — the original bubble agent (launched as `opencode ...`, startup
-  prompt via CLI args).
-- `reasonix` — npm `reasonix`, launched as `reasonix code --dir <workspace>`
-  directly. reasonix has no `--agent` and no `--prompt` flag, so role identity
-  and startup prompts are delivered through tmux paste.
+`dsh` unifies both cloud and local model execution:
+- **Cloud Models**: `deepseek-flash`, `deepseek-official/deepseek-flash` using `DEEPSEEK_API_KEY`.
+- **Local Models**: Local LLM Studio / Ollama instances (`lmstudio/*`, `local/*`) routed via OpenAI-compatible endpoints (`http://127.0.0.1:1235/v1`) using Cordis patch YAML overlays.
 
-## Profile fields
+## Dual-Channel Architecture
 
-| Field | opencode | reasonix |
+1. **Headless Channel (Default)**:
+   - Driven out-of-process by `BubbleSupervisor` and `DshSdkChannel`.
+   - Spawns `dsh --profile sdk` and communicates over stdio using newline-delimited JSON-RPC 2.0 (`initialize`, `session/prompt`, `session/wait`, `shutdown`).
+   - Streams granular events (`session.event`) and state changes (`session.status`) directly to `.pairflow/bubbles/<id>/logs/<role>.ndjson` and system `journald` (`systemd-cat`).
+   - Eliminates terminal emulator distortions, scrollback line wrapping, and regex pane scraping.
+
+2. **Tmux Channel (Legacy / Opt-in via `--channel tmux` or `--attach`)**:
+   - Spawns in dedicated tmux panes when interactive multiplexing is specifically requested.
+   - Uses the `dsh` runtime profile registered in `agentRuntimeProfiles.ts`.
+
+## Profile Fields (`dsh`)
+
+| Field | `dsh` Value | Description |
 | --- | --- | --- |
-| `startupPromptDelivery` | `cli_arg` | `tmux_paste` |
-| `minimalPastedGuidance` | `true` (OVERFLOW rules) | `true` (composer-safe kickoff) |
-| `postEmitInterruption` | `opencode_double_escape` | `none` |
-| `trustPromptHandling` | `opencode` | `none` |
-| `paneBusyPatterns` | `esc interrupt` | `(working|checking|...) · <n>` + spinner + `esc interrupt` |
-| `readiness` | `opencode` | `reasonix` |
-| `planWatchBackend` | `opencode` | `reasonix` |
-| `supportsConcurrentPanes` | `true` | `true` |
+| `name` | `"dsh"` | Canonical agent identifier in `agentNames`. |
+| `startupPromptDelivery` | `"cli_arg"` | Startup prompts / instructions passed via `--prompt` CLI argument. |
+| `minimalPastedGuidance` | `true` | Concise, single-line action text to prevent input buffer overflow. |
+| `postEmitInterruption` | `"dsh_double_escape"` | Double Escape key sequence to halt turn after `pairflow agent emit`. |
+| `trustPromptHandling` | `"dsh"` | Automatically accepts folder trust or bypass permissions prompts. |
+| `paneBusyPatterns` | `DSH_PANE_BUSY_PATTERNS` | Matches braille spinners, `working · <sec>`, `esc interrupt`, etc. |
+| `readiness` | `"dsh"` | Screen inspection detecting input prompt lines (`>`, `❯`, bottom input bar). |
+| `planWatchBackend` | `"dsh"` | Headless execution runner for plan watch tasks. |
+| `supportsConcurrentPanes` | `true` | Supports independent concurrent role execution without machine-wide session locks. |
 
-## opencode-scoped behaviors (kept opencode-only)
+## Input Delivery Contract
 
-The following were written specifically for opencode and remain opencode-only;
-reasonix either has an equivalent or explicitly does not need them:
-
-- **Double-Escape-with-delay post-emit interruption**
-  (`postEmitInterruptOpencodePane`): after `pairflow agent emit`, two Escape
-  presses (with delay and "esc again to interrupt" detection) stop the opencode
-  turn. reasonix does NOT use this sequence — a single Escape cancels a running
-  turn and a double Escape on the idle composer opens the rewind picker — so
-  `postEmitInterruption: "none"` makes the interruption a no-op. The CLI
-  dispatches via `postEmitInterruptAgentPane` using `ActorEmitResult._meta.agentName`.
-- **Folder-trust / bypass-permissions prompts**
-  (`maybeAcceptOpencodeTrustPrompt`): accepted during pane bootstrap and
-  delivery, opencode only. reasonix has no folder-trust prompt (its first-run
-  setup is the `reasonix setup` wizard, run before Pairflow launches it).
-- **TUI glyph detection** (`isOpencodePromptLine`, `detectOpencodeReadiness`,
-  `▀▀▀▀` / `┃` / "ask anything" / "tab agents" / "ctrl+p commands"): used only
-  by the opencode readiness module.
-- **`OPENCODE_CONFIG_CONTENT` env injection**: opencode-only; reasonix is
-  file-configured (`reasonix.toml` / `~/.reasonix/config.toml`) and Pairflow
-  never injects provider config for it.
-
-## Input delivery contract
-
-Standing role instructions are delivered once for each actual role-process
-activation. OpenCode receives them through its launch arguments; Reasonix
-receives them through one startup paste when a startup prompt is present.
-Per-task or per-run work guidance is a separate single delivery after
-activation. Reusing an already active pane must not resend standing role
-instructions.
-
-The normal delivery path does not append a watchdog nudge. Watchdog prompts are
-recovery messages and are sent only by watchdog logic after its readiness and
-grace-period checks. This keeps a successful task delivery from becoming
-multiple agent turns.
-
-The watchdog nudges only for lazy-agent behavior: a pane that is neither working
-nor handed over. "Working" is detected per agent through `paneBusyPatterns`,
-because the busy indicator is agent-specific — opencode prints an
-`esc interrupt` hint while reasonix prints `working · <seconds>` or
-`checking · <seconds>` alongside braille spinners. Matching only
-opencode's hint or only `working` made reasonix look idle mid-turn during
-prolonged diagnostic checks and queued repeated nudges onto a busy agent.
-
-After a meta-reviewer emits `meta_review_result`, Pairflow persists and routes
-the authoritative result, then deactivates the meta-reviewer pane. This applies
-whether the route returns to the implementer, reaches approval or a human gate,
-is inconclusive, or falls back after an error. Pane cleanup is best effort once
-the result has been persisted.
-
-## reasonix-specific behavior
-
-- **Launch**: `reasonix code --dir <workspace> [--model <model>]
-  --permission-mode danger-full-access` (autonomous loop agents run in YOLO mode
-  without human prompting, mirroring opencode's `permission: allow`). Missing binary
-  reports missing executable and drops to interactive shell.
-- **Startup prompt delivery**: `shouldSubmitStartupPrompt` returns `true` for
-  `tmux_paste` agents; the seed pastes the startup prompt text into the pane
-  (instead of a bare Enter).
-- **Readiness** (`tmuxReasonixReadiness.ts`): screen inspection is the primary ground
-  truth (generic composer prompt-line heuristic `> ` / `❯` / `›` rendered within ~1-2 seconds)
-  so readiness is never blocked by intermediate process wrappers (`npx reasonix code` wraps
-  through `npm exec reason` -> `sh` -> `node/MainThread` -> `reasonix`). Process-alive checks
-  match `reasonix`, `node`, `mainthread`, `npm`, `sh`. Fail-closed on known startup errors
-  ("session is in use by another Reasonix", missing provider API key, "not a terminal").
-- **Concurrent interactive sessions**: reasonix supports concurrent interactive
-  sessions across panes and roles. Each fresh launch (`reasonix code --dir ...`)
-  mints a distinct session ID, allowing implementer, reviewer, and meta-reviewer
-  panes to launch and warm up concurrently at bubble start. The session lock
-  ("this session is in use by another Reasonix window or process") applies only
-  when attempting to resume an existing session ID with `--continue` or `--resume`,
-  which Pairflow does not use.
-- **Plan-watch backend** (`src/v11/infrastructure/executor/planWatch/reasonix/**`):
-  `reasonix run --events-jsonl --permission-mode danger-full-access --dir <repo> <prompt>`; the prompt asks the
-  runner to end with exactly one JSON object matching the pairflow
-  structured-output schema, recovered from stdout by
-  `parseStructuredAgentRunnerOutput`.
-
-## Where profiles are consumed
-
-- `src/v11/shared/command/agentCommand.ts` — launch argv (per
-  `startupPromptDelivery`), missing-binary message, npx fallback.
-- `src/v11/shared/command/startupPromptGate.ts` — seed-time prompt submission.
-- `src/v11/application/start/internal/runtime/startCommandTmuxLaunch.ts` —
-  seed flags and launch-only-implementer decision for non-concurrent agents.
-- `src/v11/infrastructure/channel/tmux/tmuxPaneReadiness.ts` — readiness
-  dispatcher (`waitForAgentPaneReady`).
-- `src/v11/infrastructure/channel/tmux/tmuxDeliveryRuntime.ts` /
-  `tmuxDelivery.ts` — readiness probe + respawn for any registered agent,
-  trust-prompt scoping, pre-delivery deactivation.
-- `src/v11/infrastructure/channel/tmux/postEmitInterruption.ts` — agent
-  dispatch of the post-emit interruption.
-- `src/v11/application/watchdog/internal/paneActivity/watchdogPaneActivityMonitoring.ts`
-  — nudge/respawn for any registered agent.
-- `src/v11/infrastructure/channel/tmux/tmuxDeliveryMessageBuilder.ts` —
-  minimal pasted guidance for `minimalPastedGuidance` agents only.
-- `src/v11/application/metaReviewGate/metaReviewGateNotify.ts` — trust-prompt
-  acceptance opencode-only.
-- `src/v11/defaults/planWatch/agentRunnerBridgeDefaults.ts` — plan-watch
-  backends.
-
-Unknown/legacy agent names (e.g. pre-reasonix test fixtures) fall back to the
-opencode behavior path. Dispatch helpers (`waitForAgentPaneReady`,
-`ensureAgentPaneReady`, `deactivateOtherRolePanes`, delivery/trust-prompt
-scoping) guard every registry lookup with `isAgentNameRegistered` first, so
-unregistered names never throw and take the opencode behavior path.
-`getAgentRuntimeProfile` itself is intentionally strict: it throws
-`AGENT_RUNTIME_PROFILE_UNKNOWN` for unregistered names, so callers that hold a
-validated `AgentName` (config/snapshot-derived) fail fast instead of silently
-running opencode behavior.
-
-## Where each agent actually reads emit guidance
-
-Verified against the installed agent binaries and their own config/docs, not
-assumed. This matters because neither agent reads `.claude/**` as source, and the
-standing role instructions of opencode live outside this repository by default.
-
-| Surface | opencode | reasonix |
-|---|---|---|
-| Role standing instructions | file-based role instruction artifacts (`role-<role>.md`) in the bubble workspace | same |
-| Meta-review run request (command template, required `--report-json` keys) | `buildMetaReviewGateRunPrompt` delivered to the pane | same |
-| Per-handoff delivery | minimal action line (`minimalPastedGuidance: true`) | minimal action line (`minimalPastedGuidance: true`) |
-| Skill docs (recipes) | project `.opencode/skills/<name>/SKILL.md`; global `~/.config/opencode/skills`, `~/.opencode/skills`, `~/.claude/skills`, `~/.agents/skills` | project `.reasonix/skills`; global `~/.reasonix/skills`; convention roots incl. `~/.agents/skills` |
-| CLI help and errors | `pairflow agent emit --help`, self-teaching guard errors | same |
-
-Notes:
-
-- `minimalPastedGuidance` is `true` for both registered agents, so the per-handoff
-  delivery is intentionally a one-liner for both; the emit rules arrive through
-  the file-based role instructions, the meta-review run request, the CLI help and the
-  guard error messages.
-- opencode global roots: `~/.config/opencode/skills` (canonical) and
-  `~/.opencode/skills`, plus the external auto-load roots `~/.claude/skills` and
-  `~/.agents/skills`. reasonix: `~/.reasonix/skills` plus convention roots
-  including `~/.agents/skills`. `~/.agents/skills` is the one root both load.
-- Verify availability instead of assuming it: `opencode debug skill` prints the
-  resolved skill list with source paths, and `reasonix subagent list` lists available
-  profiles.
-- The repo keeps `.claude/skills/**` as the editable source and `.opencode/skills/**`
-  as a thin pointer tree (relative symlinks) so opencode resolves the same source
-  project-locally, including inside bubble worktrees (`opencode debug skill` in
-  this repo resolves all four pairflow skills through those links).
-- **A skill is not "used" just because it is present.** Both agents put only
-  `name` + `description` into the system prompt (`<available_skills>`) and load
-  the body on demand through their `skill` tool; opencode drops skills without a
-  description and drops the whole block when the `skill` tool is permission-disabled,
-  and reasonix honours `[skills] disable_implicit_invocation` / `disabled_skills`.
+- **Standing Instructions (Role Context)**: Delivered once per role activation via file-based role instruction artifacts (`role-<role>.md`) in the bubble workspace.
+- **Work Guidance (Task/Run Context)**: Delivered once per role activation via kickoff prompt or JSON-RPC `session/prompt`.
+- **Watchdog Recovery**: Delivered only when an agent is confirmed idle after timeout criteria; never appended during active turn execution.

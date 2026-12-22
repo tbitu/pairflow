@@ -26,29 +26,52 @@ describe("parseBubbleStartCommandOptions", () => {
     expect(parsed.id).toBe("b_start_01");
     expect(parsed.repo).toBe("/tmp/repo");
     expect(parsed.attach).toBe(false);
+    expect(parsed.channel).toBe("headless");
   });
 
-  it("parses --attach flag", () => {
-    const parsed = parseBubbleStartCommandOptions([
+  it("rejects --attach flag as unsupported", () => {
+    expect(() =>
+      parseBubbleStartCommandOptions([
+        "--id",
+        "b_start_02",
+        "--attach"
+      ])
+    ).toThrow(/START_TMUX_UNSUPPORTED/u);
+  });
+
+  it("rejects --channel tmux and accepts --channel headless", () => {
+    expect(() =>
+      parseBubbleStartCommandOptions([
+        "--id",
+        "b_start_03",
+        "--channel",
+        "tmux"
+      ])
+    ).toThrow(/START_TMUX_UNSUPPORTED/u);
+
+    const parsedHeadless = parseBubbleStartCommandOptions([
       "--id",
-      "b_start_02",
-      "--attach"
+      "b_start_03",
+      "--channel",
+      "headless"
     ]);
-
-    expect(parsed.help).toBe(false);
-    if (parsed.help) {
-      throw new Error("Expected validated bubble start options");
+    expect(parsedHeadless.help).toBe(false);
+    if (!parsedHeadless.help) {
+      expect(parsedHeadless.channel).toBe("headless");
     }
+  });
 
-    expect(parsed.id).toBe("b_start_02");
-    expect(parsed.attach).toBe(true);
+  it("rejects invalid --channel value", () => {
+    expect(() =>
+      parseBubbleStartCommandOptions(["--id", "b_start_04", "--channel", "invalid"])
+    ).toThrow(/START_CHANNEL_INVALID/u);
   });
 
   it("supports help", () => {
     const parsed = parseBubbleStartCommandOptions(["--help"]);
     expect(parsed.help).toBe(true);
     expect(getBubbleStartHelpText()).toContain("pairflow bubble start");
-    expect(getBubbleStartHelpText()).toContain("--attach");
+    expect(getBubbleStartHelpText()).toContain("pairflow bubble start --id <id>");
   });
 
   it("requires --id", () => {
@@ -396,9 +419,7 @@ describe("runBubbleStartCommand", () => {
           startBubble: startBubbleMock
         }
       )
-    ).rejects.toMatchObject({
-      reasonCode: "START_REMOTE_ATTACH_UNSUPPORTED"
-    });
+    ).rejects.toThrow(/START_TMUX_UNSUPPORTED/u);
 
     expect(registerRepoInRegistry).not.toHaveBeenCalled();
     expect(startBubbleMock).not.toHaveBeenCalled();

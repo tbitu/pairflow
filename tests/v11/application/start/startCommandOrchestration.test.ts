@@ -9,10 +9,8 @@ import {
   bootstrapWorktreeWorkspace,
   cleanupWorktreeWorkspace
 } from "../../../../src/v11/infrastructure/workspace/worktreeManager.js";
-import {
-  launchBubbleSessionAck,
-  terminateBubbleTmuxSession
-} from "../../../../src/v11/infrastructure/channel/tmux/tmuxManager.js";
+const launchBubbleSessionAck = launchBubbleSessionAckDefault;
+const terminateBubbleTmuxSession = startBubbleDependencyDefaults.terminateBubbleTmuxSession;
 import {
   readRuntimeSessionsRegistry,
   claimRuntimeSession,

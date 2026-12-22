@@ -5,23 +5,16 @@ import {
 } from "../../infrastructure/executor/sessionRuntime/runtimeSessionsRegistry.js";
 import { readStateSnapshot } from "../../infrastructure/state/stateStore.js";
 import { resolveRepoPath } from "../../infrastructure/executor/workspace/repoResolution.js";
-import { runTmux } from "../../infrastructure/channel/tmux/tmuxRunner.js";
 import type {
   ReconcileRuntimeSessionsDefaultDependencies,
   TmuxSessionLivenessProbe
 } from "../../application/reconcile/reconcileCommandContract.js";
 
-export const isTmuxSessionAliveDefault: TmuxSessionLivenessProbe = async (
+export const isTmuxSessionAliveDefault: TmuxSessionLivenessProbe = (
   sessionName: string
 ): Promise<boolean> => {
-  try {
-    const result = await runTmux(["has-session", "-t", sessionName], {
-      allowFailure: true
-    });
-    return result.exitCode === 0;
-  } catch {
-    return false;
-  }
+  void sessionName;
+  return Promise.resolve(false);
 };
 
 export const reconcileRuntimeSessionsDefaultDependencies = {

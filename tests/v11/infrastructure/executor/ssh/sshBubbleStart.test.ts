@@ -293,8 +293,8 @@ type = "ssh"
 remote = "homelab"
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"

@@ -1,5 +1,5 @@
 ---
-name: CreatePairflowSpec
+name: create-pairflow-spec
 description: Create or refine Pairflow PRD/Plan/Task documents with L0-L1-L2 contracts. USE WHEN create task file OR write task spec OR create plan OR create PRD OR refine spec OR convert notes to implementable task OR fix review loop in docs. Context-first and gap-only interview.
 ---
 

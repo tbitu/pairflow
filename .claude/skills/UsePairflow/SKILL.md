@@ -1,5 +1,5 @@
 ---
-name: UsePairflow
+name: use-pairflow
 description: Manage pairflow bubble lifecycle with strict state-aware routing, per-case `pairflow agent emit` recipes, and optional evidence bootstrap planning. USE WHEN create/start bubble OR intervene/troubleshoot active bubbles OR configure/initialize repository pairflow.toml (`pairflow.toml` in repo root) OR an agent emit fails/is rejected or the emit command is unclear (`--kind pass|convergence|human_question|meta_review_result`, handoff/execution authority, `--intent`, `--finding`, `--report-json`) OR check what an agent emitted (emit-history / emit-log) OR review for approval OR close/approve/rework/commit/merge OR cleanup/recovery OR bootstrap evidence.
 ---
 
@@ -57,7 +57,7 @@ This skill exists to avoid lifecycle mistakes (wrong command in wrong state, los
 17. Remote exception: if a started remote bubble reports runtime loss (`remoteExecution.pointerKind="started"` with runtime unavailable/missing), treat that fail-closed. Do not assume `bubble start` or `bubble restart` is the supported recovery contract on top of preserved remote state in this phase.
 18. For remote bubble creation, use `pairflow bubble create --remote <host> ...`; execution still begins only at `bubble start`.
 19. Remote attach is a separate operator step. `bubble attach` for remote bubbles uses the persisted started pointer plus optional `--port-forward`, not local tmux attach.
-20. Do not add `--attach` to `pairflow bubble start` unless the user explicitly asks for an interactive attach/switch step right now.
+20. `pairflow bubble start` runs the headless supervisor daemon by default; monitor live thoughts and tool calls with `pairflow bubble logs <id> -f` or live progress with `pairflow bubble status --id <id> --watch`. Do not add `--attach` to `pairflow bubble start` (which forces legacy `--channel tmux`) unless the user explicitly asks for an interactive attach/switch step right now.
 21. `RUNNING round=0` ideation state is a valid hold state. Do not auto-kickoff. Exception: if the user asks for a loop action (e.g. handoff or convergence) while still in round-0 ideation, run kickoff first because loop actions require an active round.
 22. Pre-kickoff manual preparation in the bubble worktree is allowed when explicitly requested by the user. In this pattern, kickoff text should summarize already-applied work and define expected first handoff behavior.
 23. `ReviewBubble` should explain findings in business-technical language by default, not just reviewer shorthand:
@@ -74,7 +74,7 @@ This skill exists to avoid lifecycle mistakes (wrong command in wrong state, los
 Pairflow CLI commands are strictly divided by role and execution plane:
 
 1. **Operator / Chatbot Commands (`pairflow bubble ...`) [Human / Chatbot Plane]**:
-   - Commands: `pairflow bubble <status|create|start|kickoff|reply|approve|request-rework|restart|stop|commit|merge|delete|emit-log|watchdog|list|inbox|reconcile>`
+   - Commands: `pairflow bubble <status|logs|create|start|kickoff|reply|approve|request-rework|restart|stop|commit|merge|delete|emit-log|watchdog|list|inbox|reconcile>`
    - Who runs them: Human operators, or Chatbot Assistants (like Antigravity/Codex in this chat interface) acting on behalf of the human.
    - Purpose: Manage bubble orchestration, approvals, replies, state transitions, and workspace lifecycle.
    - Constraints: NEVER run these commands inside the autonomous loop agent panes or bubble worktrees.

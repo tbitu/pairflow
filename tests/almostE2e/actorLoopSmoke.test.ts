@@ -305,9 +305,9 @@ describe("actor loop smoke", () => {
             bubbleId,
             workspacePath: started.worktreePath as string,
             statusCommand: "pairflow bubble status",
-            implementerCommand: "opencode",
-            reviewerCommand: "opencode",
-            metaReviewerCommand: "opencode"
+            implementerCommand: "dsh",
+            reviewerCommand: "dsh",
+            metaReviewerCommand: "dsh"
           });
         }
       });
@@ -438,7 +438,7 @@ describe("actor loop smoke", () => {
       ).toBe(true);
       expect(
         sideEffects.every((record) => {
-          if (record.tool === "opencode") {
+          if (record.tool === "dsh") {
             return record.args.join(" ") === "mcp list --json";
           }
           return record.tool === "tmux"

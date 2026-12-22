@@ -46,9 +46,7 @@ import {
   getBubbleKickoffHelpText,
   runBubbleKickoffCommand
 } from "../v11/application/kickoff/kickoffCliCommand.js";
-import {
-  emitDeliveryNotificationAck as emitTmuxDeliveryNotificationAck
-} from "../v11/infrastructure/channel/tmux/tmuxDelivery.js";
+import { defaultLaunchSupervisor } from "../v11/defaults/supervisor/supervisorLaunchDefaults.js";
 import {
   getBubbleReplyHelpText,
   runBubbleReplyCommand
@@ -58,10 +56,7 @@ import {
   getBubbleOpenHelpText,
   runBubbleOpenCommand
 } from "./commands/bubble/open.js";
-import {
-  getBubbleAttachHelpText,
-  runBubbleAttachCommand
-} from "./commands/bubble/attach.js";
+
 import {
   getBubbleResumeHelpText,
   runBubbleResumeCommand
@@ -99,6 +94,15 @@ import {
   renderBubbleEmitLogText,
   runBubbleEmitLogCommand
 } from "./commands/bubble/emitLog.js";
+import {
+  getBubbleLogsHelpText,
+  parseBubbleLogsCommandOptions,
+  runBubbleLogsCommand
+} from "./commands/bubble/logs.js";
+import {
+  runBubbleSupervisorCommand
+} from "./commands/bubble/supervisor.js";
+import { emitDeliveryNotificationAck } from "../v11/infrastructure/channel/headless/headlessDelivery.js";
 import {
   getBubbleStartHelpText,
   runBubbleStartCommand
@@ -174,7 +178,6 @@ import {
 } from "./commands/plan/watch.js";
 import { isMainCliEntrypoint } from "./isMainCliEntrypoint.js";
 import type { ActorEmitResult } from "../v11/application/actorProtocol/emitActorProtocol.js";
-import { postEmitInterruptAgentPane, resolveSessionsPath } from "../v11/infrastructure/channel/tmux/postEmitInterruption.js";
 
 async function handlePassCommand(args: string[]): Promise<number> {
   const result = await runPassCommand(args);
@@ -288,28 +291,6 @@ async function handleAgentEmitCommand(args: string[]): Promise<number> {
   }
 
   writeAgentEmitResult(result);
-
-  // Post-emit interruption: interrupt the calling opencode process to prevent
-  // concurrent workers. Best-effort — never throws on failure.
-  // _meta is intentionally optional on all ActorEmitResult variants so callers
-  // can read it uniformly without branching on result.kind.
-  const bubbleContext = result._meta;
-  if (bubbleContext?.bubbleId && bubbleContext.repo) {
-    const sessionsPath = resolveSessionsPath(bubbleContext.repo);
-    try {
-      // _meta fields are always populated together by emitActorProtocolFromWorkspace.
-      // Use nullish coalescing to default to "implementer" if originatingRole is missing
-      // (e.g., pre-existing emit results without this field).
-      await postEmitInterruptAgentPane({
-        sessionsPath,
-        bubbleId: bubbleContext.bubbleId,
-        originatingRole: bubbleContext.originatingRole ?? "implementer",
-        agentName: bubbleContext.agentName,
-      });
-    } catch (error) {
-      console.error(`[postEmitInterrupt] failed for bubble ${bubbleContext.bubbleId}:`, error);
-    }
-  }
 
   return 0;
 }
@@ -554,7 +535,8 @@ async function handleBubbleCreateCommand(args: string[]): Promise<number> {
 
 async function handleBubbleKickoffCommand(args: string[]): Promise<number> {
   const result = await runBubbleKickoffCommand(args, process.cwd(), {
-    emitDeliveryNotificationAck: emitTmuxDeliveryNotificationAck
+    emitDeliveryNotificationAck,
+    launchSupervisor: defaultLaunchSupervisor
   });
   if (result === null) {
     process.stdout.write(`${getBubbleKickoffHelpText()}\n`);
@@ -634,7 +616,7 @@ async function handleBubbleStartCommand(args: string[]): Promise<number> {
     return 0;
   }
   process.stdout.write(
-    `Started bubble ${result.bubbleId}: session ${result.tmuxSessionName}, ${workspaceLabel} ${workspacePath}\n`
+    `Started bubble ${result.bubbleId}: ${workspaceLabel} ${workspacePath}\n`
   );
   return 0;
 }
@@ -651,20 +633,8 @@ async function handleBubbleOpenCommand(args: string[]): Promise<number> {
 }
 
 async function handleBubbleAttachCommand(args: string[]): Promise<number> {
-  const result = await runBubbleAttachCommand(args);
-  if (result === null) {
-    process.stdout.write(`${getBubbleAttachHelpText()}\n`);
-    return 0;
-  }
-
-  const suffix =
-    result.attachCommand !== undefined
-      ? `, command=${result.attachCommand}`
-      : "";
-  process.stdout.write(
-    `Attach prepared for ${result.bubbleId}: launcher=${result.launcherUsed}, session=${result.tmuxSessionName}${suffix}\n`
-  );
-  return 0;
+  const followArgs = args.includes("-f") || args.includes("--follow") ? args : [...args, "-f"];
+  return handleBubbleLogsCommand(followArgs);
 }
 
 async function handleBubbleResumeCommand(args: string[]): Promise<number> {
@@ -803,6 +773,29 @@ async function handleBubbleStatusCommand(args: string[]): Promise<number> {
     return 0;
   }
 
+  if (parsed.watch) {
+    let stopped = false;
+    const onSigInt = () => {
+      stopped = true;
+    };
+    process.once("SIGINT", onSigInt);
+
+    while (!stopped) {
+      const result = await runBubbleStatusCommand(parsed);
+      if (result !== null) {
+        process.stdout.write("\x1B[2J\x1B[0f");
+        if (parsed.json) {
+          process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+        } else {
+          process.stdout.write(`${renderBubbleStatusTable(result)}\n`);
+        }
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    process.removeListener("SIGINT", onSigInt);
+    return 0;
+  }
+
   const result = await runBubbleStatusCommand(parsed);
   if (result === null) {
     process.stdout.write(`${getBubbleStatusHelpText()}\n`);
@@ -836,6 +829,20 @@ async function handleBubbleEmitLogCommand(args: string[]): Promise<number> {
     process.stdout.write(`${renderBubbleEmitLogText(result)}\n`);
   }
   return 0;
+}
+
+async function handleBubbleLogsCommand(args: string[]): Promise<number> {
+  const parsed = parseBubbleLogsCommandOptions(args);
+  if (parsed.help) {
+    process.stdout.write(`${getBubbleLogsHelpText()}\n`);
+    return 0;
+  }
+
+  return runBubbleLogsCommand(parsed);
+}
+
+async function handleBubbleSupervisorCommand(args: string[]): Promise<number> {
+  return runBubbleSupervisorCommand(args);
 }
 
 async function handleBubbleWatchdogCommand(args: string[]): Promise<number> {
@@ -984,6 +991,8 @@ const bubbleSubcommandHandlers: Readonly<
   restart: handleBubbleRestartCommand,
   status: handleBubbleStatusCommand,
   "emit-log": handleBubbleEmitLogCommand,
+  logs: handleBubbleLogsCommand,
+  supervisor: handleBubbleSupervisorCommand,
   watchdog: handleBubbleWatchdogCommand,
   inbox: handleBubbleInboxCommand,
   list: handleBubbleListCommand,

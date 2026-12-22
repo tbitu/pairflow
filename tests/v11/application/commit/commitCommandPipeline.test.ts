@@ -111,9 +111,9 @@ describe("runCommitCommandPipeline", () => {
       severity_gate_round: 2,
       commit_requires_approval: true,
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",

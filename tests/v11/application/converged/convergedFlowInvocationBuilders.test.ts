@@ -105,8 +105,8 @@ describe("convergedFlowInvocationBuilders", () => {
           resolved: {},
           bubbleIdentity: {},
           state: {},
-          implementer: "opencode",
-          reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh"
         }) as never,
       prepareConvergedPolicy: async () =>
         ({
@@ -166,8 +166,8 @@ describe("convergedFlowInvocationBuilders", () => {
           resolved: {},
           bubbleIdentity: {},
           state: {},
-          implementer: "opencode",
-          reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh"
         }) as never,
       prepareConvergedPolicy: async () =>
         ({
@@ -223,8 +223,8 @@ describe("convergedFlowInvocationBuilders", () => {
           resolved: {},
           bubbleIdentity: {},
           state: {},
-          implementer: "opencode",
-          reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh"
         }) as never,
       prepareConvergedPolicy: async () =>
         ({

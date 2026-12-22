@@ -135,8 +135,7 @@ At any point, agents can emit `human_question` to pause the flow and ask for you
 Optional but recommended:
 
 - `cursor` (default editor for `bubble open`)
-- `codex` and `claude` binaries in PATH (for tmux agent panes)
-- `opencode` and/or `reasonix` binaries in PATH (Pairflow bubble agents)
+- `dsh` binary in PATH (`@deepseek-ai/dsh` unified Pairflow bubble agent)
 - One of these macOS terminals for `bubble attach`: [iTerm2](https://iterm2.com/), [Ghostty](https://ghostty.org/), [Warp](https://www.warp.dev/), or Terminal.app (`auto` mode falls back to `copy` when no GUI launcher is available)
 
 ## Containerized Development (No Local Node/pnpm)
@@ -443,6 +442,8 @@ pairflow bubble kickoff --id <id> --repo <repo> --task-file <path>
 
 # Monitor
 pairflow bubble status --id <id> --repo <repo> --json
+pairflow bubble status --id <id> --watch
+pairflow bubble logs <id> -f
 pairflow bubble inbox --id <id> --repo <repo>
 pairflow bubble list --repo <repo>
 
@@ -1024,8 +1025,7 @@ room than a faster one:
 
 ```toml
 [watchdog_timeout_minutes_by_agent]
-opencode = 120
-reasonix = 30
+dsh = 120
 ```
 
 Any agent not listed falls back to the flat `watchdog_timeout_minutes`.

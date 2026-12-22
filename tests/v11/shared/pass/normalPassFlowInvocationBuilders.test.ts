@@ -56,8 +56,8 @@ describe("normalPassFlowInvocationBuilders", () => {
         bubbleInstanceId: "bi_1"
       },
       handoff: {} as never,
-      reviewer: "opencode",
-      implementer: "opencode",
+      reviewer: "dsh",
+      implementer: "dsh",
       state: {} as never,
       loadedState: {
         fingerprint: "fp_1"

@@ -48,11 +48,11 @@ describe("autoConvergeFlowInvocationBuilders", () => {
       },
       handoff: {
         senderRole: "reviewer",
-        senderAgent: "opencode",
+        senderAgent: "dsh",
         envelopeRound: 3
       } as never,
-      reviewer: "opencode",
-      implementer: "opencode",
+      reviewer: "dsh",
+      implementer: "dsh",
       state: {
         round_role_history: []
       } as never,

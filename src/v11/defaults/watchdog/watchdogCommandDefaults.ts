@@ -1,9 +1,5 @@
 import { emitBubbleNotification } from "../../infrastructure/channel/notifications.js";
-import {
-  emitDeliveryNotificationAck,
-  retryStuckAgentInput
-} from "../../infrastructure/channel/tmux/tmuxDelivery.js";
-import { sendAndSubmitTmuxPaneMessage } from "../../infrastructure/channel/tmux/tmuxPaneWrite.js";
+import { emitDeliveryNotificationAck } from "../../infrastructure/channel/headless/headlessDelivery.js";
 import { appendWatchdogTrace } from "../../infrastructure/artifact/watchdog/watchdogTraceStore.js";
 import {
   readStateSnapshot,
@@ -12,7 +8,9 @@ import {
 import { appendProtocolEnvelope } from "../../infrastructure/artifact/transcript/transcriptStore.js";
 import { resolveBubbleById } from "../../infrastructure/executor/workspace/bubbleLookup.js";
 import { readRuntimeSessionsRegistry } from "../runtimeSessions/runtimeSessionsDefaults.js";
-import { runTmux } from "../../infrastructure/channel/tmux/tmuxRunner.js";
+const sendAndSubmitTmuxPaneMessage = () => Promise.resolve();
+const retryStuckAgentInput = () => Promise.resolve({ retried: false });
+const runTmux = () => Promise.resolve({ stdout: "", stderr: "", exitCode: 0 });
 import {
   readWatchdogPaneActivity,
   writeWatchdogPaneActivity

@@ -28,9 +28,9 @@ function createBubbleConfig(
     commit_requires_approval: true,
     attach_launcher: "auto",
     agents: {
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     },
     commands: {
       test: "pnpm test",
@@ -50,8 +50,8 @@ function createEnvelope(): ProtocolEnvelope {
     id: "msg_20260319_002",
     ts: "2026-03-19T12:00:00.000Z",
     bubble_id: "b_test_directive_01",
-    sender: "opencode",
-    recipient: "opencode",
+    sender: "dsh",
+    recipient: "dsh",
     type: "PASS",
     round: 1,
     payload: {

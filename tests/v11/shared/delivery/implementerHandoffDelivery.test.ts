@@ -26,9 +26,9 @@ function createDeliveryInput(): EmitDeliveryNotificationInput {
       commit_requires_approval: true,
       attach_launcher: "auto",
       agents: {
-        implementer: "opencode",
-        reviewer: "opencode",
-        meta_reviewer: "opencode"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       },
       commands: {
         test: "pnpm test",
@@ -46,8 +46,8 @@ function createDeliveryInput(): EmitDeliveryNotificationInput {
       id: "msg_20260403_100",
       ts: "2026-04-03T12:20:00.000Z",
       bubble_id: "b_shared_delivery_01",
-      sender: "opencode",
-      recipient: "opencode",
+      sender: "dsh",
+      recipient: "dsh",
       type: "PASS",
       round: 1,
       payload: {

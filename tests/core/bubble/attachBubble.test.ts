@@ -38,9 +38,9 @@ function createResolvedBubbleFixture(input: {
       ? { attach_launcher: input.attachLauncher }
       : {}),
     agents: {
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     },
     commands: {
       test: "pnpm test",

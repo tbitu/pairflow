@@ -26,8 +26,8 @@ describe("buildKickoffIdeationConfig", () => {
         checkpoints: [],
         commit_message_template: "msg",
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh"
         },
         ideation: {
           mode: true,
@@ -68,8 +68,8 @@ describe("buildKickoffIdeationConfig", () => {
         checkpoints: [],
         commit_message_template: "msg",
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode"
+          implementer: "dsh",
+          reviewer: "dsh"
         },
         ideation: {
           mode: true,

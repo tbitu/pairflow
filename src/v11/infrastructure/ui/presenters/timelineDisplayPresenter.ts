@@ -112,6 +112,7 @@ function resolveDisplayRole(
   // the reviewer role; everything else defaults to implementer.
   if (
     sender.includes("review")
+    || sender.includes("dsh")
     || sender.includes("opencode")
     || sender.includes("reasonix")
   ) {

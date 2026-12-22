@@ -89,23 +89,22 @@ If independent packages have distinct build/test loops, consider defining `[vali
 
 ### 5. Detect Agent Environment & Connected Models
 
-- Check available CLI agents (`which reasonix`, `which opencode`).
+- Check available CLI agents (`which dsh`).
 - Determine default agent assignments and connected model strings:
-  - **Rule**: Local LLMs are **always** run with `opencode`. `reasonix` is used for cloud models (e.g. `deepseek/deepseek-flash`). Local LLMs and `reasonix` are never combined.
-  1. **Local LLMs -> Opencode** (Host inference via Devcontainer tcpproxy -> LM Studio / Ollama):
-     - `implementer = "opencode"`, `implementer_model = "lmstudio/pairflow-implementer"`
-     - `reviewer = "opencode"`, `reviewer_model = "lmstudio/pairflow-reviewer"`
-     - `meta_reviewer = "opencode"`, `meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"`
-     - Set per-agent watchdog timeout overrides (local opencode LLMs are slower):
+  - DeepSeek Harness (`dsh`) is the unified agent for both cloud models (`deepseek-flash`) and local models (`lmstudio/*`).
+  1. **Pattern A: Local LLMs** (Host inference via Devcontainer tcpproxy -> LM Studio / Ollama at `127.0.0.1:1235/v1`):
+     - `implementer = "dsh"`, `implementer_model = "lmstudio/pairflow-implementer"`
+     - `reviewer = "dsh"`, `reviewer_model = "lmstudio/pairflow-reviewer"`
+     - `meta_reviewer = "dsh"`, `meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"`
+     - Set per-agent watchdog timeout overrides (local LLMs may require longer timeouts):
        ```toml
        [defaults.watchdog_timeout_minutes_by_agent]
-       opencode = 120
-       reasonix = 30
+       dsh = 120
        ```
-  2. **Cloud Models -> Reasonix** (DeepSeek API via `DEEPSEEK_API_KEY`):
-     - `implementer = "reasonix"`, `implementer_model = "deepseek/deepseek-flash"`
-     - `reviewer = "reasonix"`, `reviewer_model = "deepseek/deepseek-flash"`
-     - `meta_reviewer = "reasonix"`, `meta_reviewer_model = "deepseek/deepseek-flash"`
+  2. **Pattern B: Cloud Models** (DeepSeek API via `DEEPSEEK_API_KEY`):
+     - `implementer = "dsh"`, `implementer_model = "deepseek-flash"`
+     - `reviewer = "dsh"`, `reviewer_model = "deepseek-flash"`
+     - `meta_reviewer = "dsh"`, `meta_reviewer_model = "deepseek-flash"`
 
 ### 6. Synthesize `pairflow.toml`
 
@@ -116,16 +115,15 @@ Construct the TOML content using explicit table headers:
 base_branch = "main"
 
 [defaults.agents]
-implementer = "opencode"
+implementer = "dsh"
 implementer_model = "lmstudio/pairflow-implementer"
-reviewer = "opencode"
+reviewer = "dsh"
 reviewer_model = "lmstudio/pairflow-reviewer"
-meta_reviewer = "opencode"
+meta_reviewer = "dsh"
 meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"
 
 [defaults.watchdog_timeout_minutes_by_agent]
-opencode = 120
-reasonix = 30
+dsh = 120
 
 [defaults.review_policy]
 reviewer_blocking_min_severity = "P3"

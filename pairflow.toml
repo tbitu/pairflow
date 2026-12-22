@@ -15,20 +15,18 @@ meta_review_auto_rework_min_severity = "P3"
 meta_review_consecutive_clean_runs_required = 2
 
 [defaults.agents]
-reviewer = "opencode"
+reviewer = "dsh"
 reviewer_model = "lmstudio/pairflow-reviewer"
-implementer = "opencode"
+implementer = "dsh"
 implementer_model = "lmstudio/pairflow-implementer"
-meta_reviewer = "opencode"
+meta_reviewer = "dsh"
 meta_reviewer_model = "lmstudio/pairflow-meta-reviewer"
 
-# opencode runs against a local LLM here and is legitimately slow; reasonix
-# stays fast. Per-agent override falls back to the flat default for any
-# agent not listed here.
+# dsh supports both cloud models (deepseek-flash) and local LLMs (lmstudio/*).
+# Per-agent override falls back to the flat default for any agent not listed here.
 [defaults.watchdog_timeout_minutes_by_agent]
-opencode = 120
-reasonix = 30
+dsh = 120
 
 [plan_watch.runner]
-backend = "opencode"
+backend = "dsh"
 idle_timeout_seconds = 1800

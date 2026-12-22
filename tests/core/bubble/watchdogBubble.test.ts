@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createBubble } from "../../../src/v11/defaults/create/createBubbleApi.js";
 import {
@@ -21,8 +21,8 @@ import {
   readRuntimeSessionsRegistry,
   upsertRuntimeSession
 } from "../../../src/v11/infrastructure/executor/sessionRuntime/runtimeSessionsRegistry.js";
-import { setMetaReviewerPaneBinding } from "../../../src/v11/infrastructure/channel/tmux/metaReviewerPaneBinding.js";
-import { runTmux } from "../../../src/v11/infrastructure/channel/tmux/tmuxManager.js";
+import { setMetaReviewerPaneBinding } from "../../../src/v11/infrastructure/channel/headless/metaReviewerPaneBinding.js";
+const runTmux = vi.fn().mockResolvedValue({ stdout: "", stderr: "", exitCode: 0 });
 import { buildMetaReviewExecutionContext } from "../../../src/v11/shared/metaReview/metaReviewExecutionContext.js";
 import { metaReviewExecutionContextToRunningContext } from "../../../src/v11/domain/state/execution/executionContext.js";
 import { applyStateTransition } from "../../../src/v11/domain/state/machine.js";
@@ -70,7 +70,7 @@ describe("runBubbleWatchdog", () => {
     statePath: string;
     activeSinceIso: string;
     lastCommandAtIso: string;
-    activeAgent?: "opencode" | null;
+    activeAgent?: "dsh" | null;
   }): Promise<void> {
     const loaded = await readStateSnapshot(input.statePath);
     const readyForApproval = toPersistedSnapshot(
@@ -85,7 +85,7 @@ describe("runBubbleWatchdog", () => {
     const metaReviewRunning = {
       ...readyForApproval,
       state: "RUNNING" as const,
-      active_agent: input.activeAgent === undefined ? "opencode" : input.activeAgent,
+      active_agent: input.activeAgent === undefined ? "dsh" : input.activeAgent,
       active_role:
         input.activeAgent === null ? null : ("meta_reviewer" as const),
       active_since: input.activeAgent === null ? null : input.activeSinceIso,
@@ -533,7 +533,7 @@ describe("runBubbleWatchdog", () => {
     }
     expect(resumeResult.envelope.payload.message).toBe(DEFAULT_RESUME_MESSAGE);
     expect(resumeResult.state.state).toBe("RUNNING");
-    expect(resumeResult.state.active_agent).toBe("opencode");
+    expect(resumeResult.state.active_agent).toBe("dsh");
     expect(resumeResult.state.active_role).toBe("meta_reviewer");
     expect(resumeResult.state.active_since).toBe(resumedAt.toISOString());
     expect(resumeResult.state.execution_context).toMatchObject({
@@ -586,7 +586,7 @@ describe("runBubbleWatchdog", () => {
       "Meta-review timeout acknowledged; continue the meta-review flow."
     );
     expect(replyResult.state.state).toBe("RUNNING");
-    expect(replyResult.state.active_agent).toBe("opencode");
+    expect(replyResult.state.active_agent).toBe("dsh");
     expect(replyResult.state.active_role).toBe("meta_reviewer");
     expect(replyResult.state.active_since).toBe(replyAt.toISOString());
     expect(replyResult.state.execution_context).toMatchObject({
@@ -730,7 +730,7 @@ describe("runBubbleWatchdog", () => {
       bubble.paths.statePath,
       {
         ...running.state,
-        active_agent: "opencode",
+        active_agent: "dsh",
         active_role: "meta_reviewer",
         active_since: "2026-02-22T12:59:00.000Z",
         last_command_at: "2026-02-22T12:59:30.000Z",

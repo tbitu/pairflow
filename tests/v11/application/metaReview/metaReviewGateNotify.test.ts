@@ -7,7 +7,7 @@ import type { AgentPaneAdapter } from "../../../../src/v11/shared/agent/agentPan
 
 function mockPaneAgent(overrides: Partial<AgentPaneAdapter> = {}): AgentPaneAdapter {
   return {
-    name: "opencode",
+    name: "dsh",
     waitForReady: vi.fn(async () => true),
     findLastPromptIndex: () => -1,
     hasVisiblePrompt: () => true,
@@ -17,11 +17,11 @@ function mockPaneAgent(overrides: Partial<AgentPaneAdapter> = {}): AgentPaneAdap
     resolvePasteOptions: () => ({}),
     supportsConcurrentPanes: true,
     startupPromptDelivery: "cli_arg",
-    trustPromptHandling: "opencode",
-    postEmitInterruption: "opencode_double_escape",
+    trustPromptHandling: "dsh",
+    postEmitInterruption: "dsh_double_escape",
     startupPasteSettleMs: 0,
     minimalPastedGuidance: true,
-    planWatchBackend: "opencode",
+    planWatchBackend: "dsh",
     ...overrides
   };
 }
@@ -30,11 +30,11 @@ async function notifyMetaReviewer(input: {
   bubbleId: string;
   round: number;
   targetPane: string;
-  metaReviewerAgent?: "opencode";
+  metaReviewerAgent?: "dsh";
 }, dependencies?: Parameters<typeof notifyMetaReviewerSubmissionRequest>[1]) {
   return await notifyMetaReviewerSubmissionRequest({
     ...input,
-    metaReviewerAgent: input.metaReviewerAgent ?? "opencode"
+    metaReviewerAgent: input.metaReviewerAgent ?? "dsh"
   }, dependencies);
 }
 
@@ -173,7 +173,7 @@ describe("metaReviewGateNotify", () => {
 
   it("returns failed when pane scrollback shows the configured meta-reviewer exited", async () => {
     const runTmux = vi.fn(async () => ({
-      stdout: "opencode exited (code 1). Dropping to interactive shell.",
+      stdout: "dsh exited (code 1). Dropping to interactive shell.",
       stderr: "",
       exitCode: 0
     }));
@@ -184,7 +184,7 @@ describe("metaReviewGateNotify", () => {
       bubbleId: "b_meta_review_notify_pane_exited",
       round: 6,
       targetPane: "pf-b_meta_review_notify_pane_exited:0.3",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     }, {
       runtime: {
         tmux: {
@@ -198,7 +198,7 @@ describe("metaReviewGateNotify", () => {
     expect(result).toEqual({
       status: "failed",
       reasonCode: "META_REVIEWER_PANE_EXITED",
-      message: "meta-reviewer pane fell back to interactive shell after opencode exit."
+      message: "meta-reviewer pane fell back to interactive shell after dsh exit."
     });
     expect(confirmSubmission).not.toHaveBeenCalled();
   });

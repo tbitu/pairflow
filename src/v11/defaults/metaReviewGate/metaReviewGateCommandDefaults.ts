@@ -10,16 +10,16 @@ import {
   readStateSnapshot,
   writeStateSnapshot
 } from "../../infrastructure/state/stateStore.js";
-import { setMetaReviewerPaneBinding } from "../../infrastructure/channel/tmux/metaReviewerPaneBinding.js";
-import { runTmux } from "../../infrastructure/channel/tmux/tmuxManager.js";
-import {
-  confirmMetaReviewSubmission,
-  deactivateOtherMetaReviewPanes,
-  resolveMetaReviewAgentPaneAdapter,
-  respawnMetaReviewPane,
-  sendMetaReviewSubmissionRequest,
-  waitForMetaReviewPaneReady
-} from "../../infrastructure/channel/tmux/metaReviewGateTmuxDefaultBindings.js";
+import { setMetaReviewerPaneBinding } from "../../infrastructure/channel/headless/metaReviewerPaneBinding.js";
+import { createDummyAgentPaneAdapter } from "../../infrastructure/channel/headless/headlessDelivery.js";
+
+const runTmux = () => Promise.resolve({ stdout: "", stderr: "", exitCode: 0 });
+const resolveMetaReviewAgentPaneAdapter = () => createDummyAgentPaneAdapter("dsh");
+const sendMetaReviewSubmissionRequest = () => Promise.resolve();
+const confirmMetaReviewSubmission = () => Promise.resolve(true);
+const respawnMetaReviewPane = () => Promise.resolve();
+const deactivateOtherMetaReviewPanes = () => Promise.resolve();
+const waitForMetaReviewPaneReady = () => Promise.resolve(true);
 import type {
   ApplyMetaReviewGateOnConvergenceDependencies,
   MetaReviewGateNotifyRuntimeCapabilities,

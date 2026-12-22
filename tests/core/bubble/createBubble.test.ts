@@ -653,11 +653,11 @@ describe("createBubble", () => {
         'reviewer_context_mode = "persistent"',
         "",
         "[defaults.agents]",
-        'implementer = "opencode"',
+        'implementer = "dsh"',
         'implementer_model = "opencode-sonnet-4-5"',
-        'reviewer = "opencode"',
+        'reviewer = "dsh"',
         'reviewer_model = "gpt-5.2"',
-        'meta_reviewer = "opencode"',
+        'meta_reviewer = "dsh"',
         'meta_reviewer_model = "opencode-opus-4-1"',
         "",
         "[defaults.review_policy]",
@@ -670,8 +670,7 @@ describe("createBubble", () => {
         "round_gate_applies_after = 4",
         "",
         "[defaults.watchdog_timeout_minutes_by_agent]",
-        "opencode = 120",
-        "reasonix = 30",
+        "dsh = 120",
         ""
       ].join("\n"),
       "utf8"
@@ -693,11 +692,11 @@ describe("createBubble", () => {
       pairflow_command_profile: "self_host",
       reviewer_context_mode: "persistent",
       agents: {
-        implementer: "opencode",
+        implementer: "dsh",
         implementer_model: "opencode-sonnet-4-5",
-        reviewer: "opencode",
+        reviewer: "dsh",
         reviewer_model: "gpt-5.2",
-        meta_reviewer: "opencode",
+        meta_reviewer: "dsh",
         meta_reviewer_model: "opencode-opus-4-1"
       },
       review_policy: {
@@ -710,14 +709,13 @@ describe("createBubble", () => {
         round_gate_applies_after: 4
       },
       watchdog_timeout_minutes_by_agent: {
-        opencode: 120,
-        reasonix: 30
+        dsh: 120
       }
     });
     const bubbleToml = await readFile(result.paths.bubbleTomlPath, "utf8");
     expect(bubbleToml).toContain('base_branch = "develop"');
     expect(bubbleToml).toContain("watchdog_timeout_minutes = 45");
-    expect(bubbleToml).toContain("opencode = 120");
+    expect(bubbleToml).toContain("dsh = 120");
     expect(bubbleToml).toContain("meta_review_consecutive_clean_runs_required = 3");
     const reparsedConfig = parseBubbleConfigToml(bubbleToml);
     expect(reparsedConfig.base_branch).toBe("develop");
@@ -726,11 +724,11 @@ describe("createBubble", () => {
     expect(reparsedConfig.severity_gate_round).toBe(5);
     expect(reparsedConfig.pairflow_command_profile).toBe("self_host");
     expect(reparsedConfig.reviewer_context_mode).toBe("persistent");
-    expect(reparsedConfig.agents.implementer).toBe("opencode");
+    expect(reparsedConfig.agents.implementer).toBe("dsh");
     expect(reparsedConfig.agents.implementer_model).toBe("opencode-sonnet-4-5");
-    expect(reparsedConfig.agents.reviewer).toBe("opencode");
+    expect(reparsedConfig.agents.reviewer).toBe("dsh");
     expect(reparsedConfig.agents.reviewer_model).toBe("gpt-5.2");
-    expect(reparsedConfig.agents.meta_reviewer).toBe("opencode");
+    expect(reparsedConfig.agents.meta_reviewer).toBe("dsh");
     expect(reparsedConfig.agents.meta_reviewer_model).toBe("opencode-opus-4-1");
     expect(reparsedConfig.review_policy?.review_loop_mode).toBe("meta_only");
     expect(reparsedConfig.review_policy?.reviewer_blocking_min_severity).toBe("P2");
@@ -755,8 +753,8 @@ describe("createBubble", () => {
         'reviewer_context_mode = "persistent"',
         "",
         "[defaults.agents]",
-        'implementer = "opencode"',
-        'reviewer = "opencode"',
+        'implementer = "dsh"',
+        'reviewer = "dsh"',
         "",
         "[defaults.role_mcp]",
         'implementer = "enabled"',
@@ -783,8 +781,8 @@ describe("createBubble", () => {
       reviewArtifactType: "code",
       task: "Explicit wins",
       cwd: repoPath,
-      implementer: "opencode",
-      reviewer: "opencode",
+      implementer: "dsh",
+      reviewer: "dsh",
       watchdogTimeoutMinutes: 60,
       maxRounds: 12,
       severityGateRound: 6,
@@ -806,8 +804,8 @@ describe("createBubble", () => {
     });
 
     expect(result.config.base_branch).toBe("main");
-    expect(result.config.agents.implementer).toBe("opencode");
-    expect(result.config.agents.reviewer).toBe("opencode");
+    expect(result.config.agents.implementer).toBe("dsh");
+    expect(result.config.agents.reviewer).toBe("dsh");
     expect(result.config.watchdog_timeout_minutes).toBe(60);
     expect(result.config.max_rounds).toBe(12);
     expect(result.config.severity_gate_round).toBe(6);
@@ -836,7 +834,7 @@ describe("createBubble", () => {
         'base_branch = "main"',
         "",
         "[defaults.agents]",
-        'meta_reviewer = "opencode"',
+        'meta_reviewer = "dsh"',
         "",
         "[defaults.review_policy]",
         'reviewer_blocking_min_severity = "P2"',
@@ -854,9 +852,9 @@ describe("createBubble", () => {
     });
 
     expect(result.config.agents).toEqual({
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     });
     expect(result.config.review_policy).toMatchObject({
       review_loop_mode: "full",
@@ -870,11 +868,11 @@ describe("createBubble", () => {
     const globalConfig = {
       defaults: {
         agents: {
-          implementer: "opencode" as const,
+          implementer: "dsh" as const,
           implementer_model: "lmstudio/pairflow-implementer",
-          reviewer: "opencode" as const,
+          reviewer: "dsh" as const,
           reviewer_model: "lmstudio/pairflow-reviewer",
-          meta_reviewer: "opencode" as const,
+          meta_reviewer: "dsh" as const,
           meta_reviewer_model: "lmstudio/pairflow-meta-reviewer"
         }
       }
@@ -895,11 +893,11 @@ describe("createBubble", () => {
     );
 
     expect(result.config.agents).toEqual({
-      implementer: "opencode",
+      implementer: "dsh",
       implementer_model: "lmstudio/pairflow-implementer",
-      reviewer: "opencode",
+      reviewer: "dsh",
       reviewer_model: "lmstudio/pairflow-reviewer",
-      meta_reviewer: "opencode",
+      meta_reviewer: "dsh",
       meta_reviewer_model: "lmstudio/pairflow-meta-reviewer"
     });
 
@@ -924,11 +922,11 @@ describe("createBubble", () => {
     const globalConfig = {
       defaults: {
         agents: {
-          implementer: "opencode" as const,
+          implementer: "dsh" as const,
           implementer_model: "global-implementer-model",
-          reviewer: "opencode" as const,
+          reviewer: "dsh" as const,
           reviewer_model: "global-reviewer-model",
-          meta_reviewer: "opencode" as const,
+          meta_reviewer: "dsh" as const,
           meta_reviewer_model: "global-meta-model"
         }
       }
@@ -950,11 +948,11 @@ describe("createBubble", () => {
     );
 
     expect(result.config.agents).toEqual({
-      implementer: "opencode",
+      implementer: "dsh",
       implementer_model: "explicit-implementer-model",
-      reviewer: "opencode",
+      reviewer: "dsh",
       reviewer_model: "repo-reviewer-model",
-      meta_reviewer: "opencode",
+      meta_reviewer: "dsh",
       meta_reviewer_model: "global-meta-model"
     });
   });
@@ -965,7 +963,7 @@ describe("createBubble", () => {
       join(repoPath, "pairflow.toml"),
       [
         "[defaults.agents]",
-        'implementer = "reasonix"'
+        'implementer = "dsh"'
       ].join("\n"),
       "utf8"
     );
@@ -973,9 +971,9 @@ describe("createBubble", () => {
     const globalConfig = {
       defaults: {
         agents: {
-          implementer: "opencode" as const,
+          implementer: "legacy-agent" as never,
           implementer_model: "lmstudio/pairflow-implementer",
-          reviewer: "opencode" as const,
+          reviewer: "dsh" as const,
           reviewer_model: "lmstudio/pairflow-reviewer"
         }
       }
@@ -995,35 +993,39 @@ describe("createBubble", () => {
       }
     );
 
-    expect(result.config.agents.implementer).toBe("reasonix");
+    expect(result.config.agents.implementer).toBe("dsh");
     expect(result.config.agents.implementer_model).toBeUndefined();
-    expect(result.config.agents.reviewer).toBe("opencode");
+    expect(result.config.agents.reviewer).toBe("dsh");
     expect(result.config.agents.reviewer_model).toBe("lmstudio/pairflow-reviewer");
   });
 
   it("does not leak default model when explicit CLI option switches agent without specifying a model", async () => {
     const repoPath = await createTempRepo();
-    await writeFile(
-      join(repoPath, "pairflow.toml"),
-      [
-        "[defaults.agents]",
-        'implementer = "opencode"',
-        'implementer_model = "opencode-model"'
-      ].join("\n"),
-      "utf8"
+    const globalConfig = {
+      defaults: {
+        agents: {
+          implementer: "legacy-agent" as never,
+          implementer_model: "opencode-model"
+        }
+      }
+    };
+
+    const result = await createBubble(
+      {
+        id: "b_create_cli_agent_switch",
+        repoPath,
+        baseBranch: "main",
+        reviewArtifactType: "code",
+        task: "CLI agent switch without model",
+        cwd: repoPath,
+        implementer: "dsh"
+      },
+      {
+        loadPairflowGlobalConfig: async () => globalConfig
+      }
     );
 
-    const result = await createBubble({
-      id: "b_create_cli_agent_switch",
-      repoPath,
-      baseBranch: "main",
-      reviewArtifactType: "code",
-      task: "CLI agent switch without model",
-      cwd: repoPath,
-      implementer: "reasonix"
-    });
-
-    expect(result.config.agents.implementer).toBe("reasonix");
+    expect(result.config.agents.implementer).toBe("dsh");
     expect(result.config.agents.implementer_model).toBeUndefined();
   });
 
@@ -1073,9 +1075,9 @@ describe("createBubble", () => {
         'base_branch = "main"',
         "",
         "[defaults.agents]",
-        'implementer = "opencode"',
-        'reviewer = "opencode"',
-        'meta_reviewer = "opencode"',
+        'implementer = "dsh"',
+        'reviewer = "dsh"',
+        'meta_reviewer = "dsh"',
         ""
       ].join("\n"),
       "utf8"
@@ -1090,9 +1092,9 @@ describe("createBubble", () => {
     });
 
     expect(result.config.agents).toEqual({
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     });
   });
 
@@ -1170,7 +1172,7 @@ describe("createBubble", () => {
         'base_branch = "main"',
         "",
         "[defaults.agents]",
-        'implementer = "opencode"',
+        'implementer = "dsh"',
         ""
       ].join("\n"),
       "utf8"
@@ -1179,14 +1181,14 @@ describe("createBubble", () => {
     const result = await createBubble({
       id: bubbleId,
       repoPath,
-      reviewer: "opencode",
+      reviewer: "dsh",
       reviewArtifactType: "code",
       task: "Same agent is allowed",
       cwd: repoPath
     });
 
-    expect(result.config.agents.implementer).toBe("opencode");
-    expect(result.config.agents.reviewer).toBe("opencode");
+    expect(result.config.agents.implementer).toBe("dsh");
+    expect(result.config.agents.reviewer).toBe("dsh");
   });
 
   it("allows repo-default reviewer to match the built-in implementer", async () => {
@@ -1199,7 +1201,7 @@ describe("createBubble", () => {
         'base_branch = "main"',
         "",
         "[defaults.agents]",
-        'reviewer = "opencode"',
+        'reviewer = "dsh"',
         ""
       ].join("\n"),
       "utf8"
@@ -1213,8 +1215,8 @@ describe("createBubble", () => {
       cwd: repoPath
     });
 
-    expect(result.config.agents.implementer).toBe("opencode");
-    expect(result.config.agents.reviewer).toBe("opencode");
+    expect(result.config.agents.implementer).toBe("dsh");
+    expect(result.config.agents.reviewer).toBe("dsh");
   });
 
   it("keeps runtime status reads anchored to materialized bubble config after repo defaults change", async () => {

@@ -4,9 +4,8 @@ import { getAgentRuntimeProfile } from "../agent/agentRuntimeProfiles.js";
 /**
  * Determine whether a startup prompt should be submitted via tmux paste.
  *
- * opencode receives its startup prompt through CLI arguments and does not need
- * tmux-based submission. reasonix has no `--prompt` flag, so its startup
- * prompt must be pasted into the TUI (profile.startupPromptDelivery).
+ * dsh receives its startup prompt through CLI arguments (`--prompt`) and does
+ * not need tmux-based startup prompt submission.
  */
 export function shouldSubmitStartupPrompt(
   agentName: AgentName,

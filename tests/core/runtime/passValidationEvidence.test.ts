@@ -94,8 +94,8 @@ cwd = "apps/web"
 paths = ["apps/web/**", "packages/ui/**"]
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"
@@ -132,8 +132,8 @@ base_branch = "main"
 bubble_branch = "bubble/b_false_explicit"
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"
@@ -177,8 +177,8 @@ cwd = "apps/web"
 paths = ["apps/web/**"]
 
 [agents]
-implementer = "opencode"
-reviewer = "opencode"
+implementer = "dsh"
+reviewer = "dsh"
 
 [commands]
 test = "pnpm test"

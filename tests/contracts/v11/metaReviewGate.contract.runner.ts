@@ -12,7 +12,7 @@ import type { MetaReviewGateTmuxRunner } from "../../../src/v11/shared/metaRevie
 import type {
   RuntimeSessionRecord
 } from "../../../src/v11/infrastructure/executor/sessionRuntime/runtimeSessionsRegistry.js";
-import type { SetMetaReviewerPaneBindingResult } from "../../../src/v11/infrastructure/channel/tmux/metaReviewerPaneBinding.js";
+import type { SetMetaReviewerPaneBindingResult } from "../../../src/v11/infrastructure/channel/headless/metaReviewerPaneBinding.js";
 import type { ContractCase, ContractCaseExpected } from "./schema.js";
 import { setupRunningBubbleFixture } from "../../helpers/bubble.js";
 import { initGitRepository } from "../../helpers/git.js";

@@ -10,6 +10,9 @@ import type {
 } from "../../shared/planWatchRunner/agentRunnerBridgeContract.js";
 import { runExecutePairflowPlanContinuation } from "../../application/planWatch/runner/agentRunnerBridge.js";
 import {
+  dshPlanWatchRunnerBackendAdapter
+} from "../../infrastructure/executor/planWatch/dsh/dshAgentRunnerBridge.js";
+import {
   opencodePlanWatchRunnerBackendAdapter
 } from "../../infrastructure/executor/planWatch/opencode/opencodeAgentRunnerBridge.js";
 import {
@@ -348,6 +351,7 @@ export const agentRunnerBridgeDefaults: AgentRunnerBridgeDependencies = {
   pathExists,
   runCommand: runAgentRunnerCommand,
   builtInBackends: [
+    dshPlanWatchRunnerBackendAdapter,
     opencodePlanWatchRunnerBackendAdapter,
     reasonixPlanWatchRunnerBackendAdapter
   ]

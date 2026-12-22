@@ -8,7 +8,7 @@ import { appendProtocolEnvelope } from "../../infrastructure/artifact/transcript
 import {
   emitDeliveryNotificationAck,
   resolveDeliveryMessageRef
-} from "../../infrastructure/channel/tmux/tmuxDelivery.js";
+} from "../../infrastructure/channel/headless/headlessDelivery.js";
 import type { EmitHumanReplyDependencies } from "../../application/reply/replyCommandContract.js";
 
 export const replyBubbleDependencyDefaults: EmitHumanReplyDependencies = {

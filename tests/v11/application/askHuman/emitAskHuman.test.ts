@@ -10,7 +10,7 @@ import {
   emitAskHumanFromWorkspace
 } from "../../../../src/v11/application/askHuman/askHumanCommandApi.js";
 import { emitBubbleNotification } from "../../../../src/v11/infrastructure/channel/notifications.js";
-import { emitDeliveryNotificationAck } from "../../../../src/v11/infrastructure/channel/tmux/tmuxDelivery.js";
+import { emitDeliveryNotificationAck } from "../../../../src/v11/infrastructure/channel/headless/headlessDelivery.js";
 import { WorkspaceResolutionError } from "../../../../src/v11/infrastructure/executor/workspace/workspaceResolution.js";
 import { createBubble } from "../../../../src/v11/defaults/create/createBubbleApi.js";
 import { bootstrapWorktreeWorkspace } from "../../../../src/v11/infrastructure/workspace/worktreeManager.js";
@@ -64,7 +64,7 @@ describe("emitAskHumanFromWorkspace", () => {
 
     expect(result.sequence).toBe(2);
     expect(result.envelope.type).toBe("HUMAN_QUESTION");
-    expect(result.envelope.sender).toBe("opencode");
+    expect(result.envelope.sender).toBe("dsh");
     expect(result.envelope.recipient).toBe("human");
     expect(result.state.state).toBe("WAITING_HUMAN");
     expect(result.activation).toEqual({
@@ -75,15 +75,12 @@ describe("emitAskHumanFromWorkspace", () => {
       expected_state_fingerprint: authorityBeforeEmit.fingerprint
     });
     expect(result.delivery).toMatchObject({
-      status: "rejected",
-      reason: "no_runtime_session",
-      deliveryTargetReasonCode: "DELIVERY_TARGET_ROLE_ABSENT"
+      status: "accepted"
     });
-    expect(result.delivery?.message).toContain("HUMAN_QUESTION opencode->human");
 
     const state = await readStateSnapshot(bubble.paths.statePath);
     expect(state.state.state).toBe("WAITING_HUMAN");
-    expect(state.state.active_agent).toBe("opencode");
+    expect(state.state.active_agent).toBe("dsh");
     expect(state.state.active_role).toBe("implementer");
     expect(state.state.last_command_at).toBe(now.toISOString());
 

@@ -29,9 +29,9 @@ const bubbleConfig: BubbleConfig = {
   severity_gate_round: 2,
   commit_requires_approval: true,
   agents: {
-    implementer: "opencode",
-    reviewer: "opencode",
-    meta_reviewer: "opencode"
+    implementer: "dsh",
+    reviewer: "dsh",
+    meta_reviewer: "dsh"
   },
   commands: {
     test: "pnpm test",
@@ -218,12 +218,12 @@ describe("watchdogPaneActivitySampler", () => {
   });
 
   describe("agent-specific busy detection", () => {
-    const reasonixBubbleConfig: BubbleConfig = {
+    const dshBubbleConfig: BubbleConfig = {
       ...bubbleConfig,
       agents: {
-        implementer: "reasonix",
-        reviewer: "reasonix",
-        meta_reviewer: "reasonix"
+        implementer: "dsh",
+        reviewer: "dsh",
+        meta_reviewer: "dsh"
       }
     };
 
@@ -253,31 +253,26 @@ describe("watchdogPaneActivitySampler", () => {
       });
     }
 
-    // Captured from a live reasonix pane that was mid-turn while the watchdog
-    // queued repeated nudges onto it.
-    const reasonixWorkingPane = [
-      "  ⎿  ⠦ working · 5s",
-      "  ⣟  working · 177s · ↓4.2K · ✎ 4 in inbox",
-      "────────────────────────────────────────────",
-      " ❯"
+    const dshWorkingPane = [
+      "● User: Run tests",
+      "  💭 Checking test files",
+      "  ⣾ working (step 2) · dsh (deepseek-official/deepseek-flash) · esc interrupt"
     ].join("\n");
 
-    const reasonixIdlePane = [
-      "  • dotnet run --project Tools/SahkkuBench -- --games 2 — exit 0",
-      "  ● Bash(dotnet test)",
-      "  ⎿  19 lines",
-      "  ▎ thought for 24s",
-      "◆ reasonix  · deepseek-v4-flash",
-      "  Context is kept across turns. Type 'exit' or Ctrl-D to quit.",
-      "────────────────────────────────────────────",
-      " ❯",
-      "   YOLO  · tool approvals skipped · Shift+Tab ask/auto/plan"
+    const dshIdlePane = [
+      "● User: Run tests",
+      "  💭 Checking test files",
+      "  ✓ success: All tests passed",
+      "",
+      "┃ dsh (implementer · deepseek-official/deepseek-flash) · ask anything",
+      "▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀",
+      "┃ > "
     ].join("\n");
 
-    it("treats a working reasonix pane as busy so the watchdog does not nudge it", async () => {
+    it("treats a working dsh pane as busy so the watchdog does not nudge it", async () => {
       const result = await sampleWith({
-        config: reasonixBubbleConfig,
-        stdout: reasonixWorkingPane
+        config: dshBubbleConfig,
+        stdout: dshWorkingPane
       });
 
       expect(result).toMatchObject({
@@ -286,71 +281,10 @@ describe("watchdogPaneActivitySampler", () => {
       });
     });
 
-    it("treats a checking reasonix pane as busy so the watchdog does not nudge it during diagnostics", async () => {
-      const reasonixCheckingPane = [
-        "  ⎿  ⠴ working · 5s",
-        "  ⣯  checking · 283s · ↓25.1K · ✎ 1 in inbox",
-        "────────────────────────────────────────────",
-        " ❯"
-      ].join("\n");
+    it("treats an idle dsh composer as not busy", async () => {
       const result = await sampleWith({
-        config: reasonixBubbleConfig,
-        stdout: reasonixCheckingPane
-      });
-
-      expect(result).toMatchObject({
-        status: "sampled",
-        has_esc_interrupt: true
-      });
-    });
-
-    it("treats an actively thinking or tool-executing reasonix pane as busy", async () => {
-      const thinkingPane = [
-        "  ⣾  thinking · 24s",
-        "────────────────────────────────────────────",
-        " ❯"
-      ].join("\n");
-      const thinkingResult = await sampleWith({
-        config: reasonixBubbleConfig,
-        stdout: thinkingPane
-      });
-      expect(thinkingResult).toMatchObject({
-        status: "sampled",
-        has_esc_interrupt: true
-      });
-
-      const toolPane = [
-        "  ● Bash(dotnet test)",
-        "  ⎿  ⠴ working · 5s",
-        "────────────────────────────────────────────",
-        " ❯"
-      ].join("\n");
-      const toolResult = await sampleWith({
-        config: reasonixBubbleConfig,
-        stdout: toolPane
-      });
-      expect(toolResult).toMatchObject({
-        status: "sampled",
-        has_esc_interrupt: true
-      });
-    });
-
-    it("treats an idle reasonix composer as not busy", async () => {
-      const result = await sampleWith({
-        config: reasonixBubbleConfig,
-        stdout: reasonixIdlePane
-      });
-
-      expect(result).toMatchObject({
-        status: "sampled",
-        has_esc_interrupt: false
-      });
-    });
-
-    it("does not treat reasonix progress text as busy for an opencode pane", async () => {
-      const result = await sampleWith({
-        config: bubbleConfig,
-        stdout: reasonixWorkingPane
+        config: dshBubbleConfig,
+        stdout: dshIdlePane
       });
 
       expect(result).toMatchObject({

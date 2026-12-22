@@ -12,6 +12,7 @@ export interface ProcessSpawnOptions {
   cwd?: string | undefined;
   env?: NodeJS.ProcessEnv | undefined;
   stdio?: ProcessSpawnStdio | undefined;
+  detached?: boolean | undefined;
 }
 
 export type ProcessSpawnReadable = NodeJS.ReadableStream;
@@ -27,6 +28,7 @@ export interface ProcessSpawnChild {
   on(event: "error", listener: (error: Error) => void): this;
   once(event: "close", listener: (exitCode: number | null) => void): this;
   once(event: "error", listener: (error: Error) => void): this;
+  unref?(): void;
 }
 
 export interface ProcessSpawnPipeChild extends ProcessSpawnChild {

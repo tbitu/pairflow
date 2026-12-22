@@ -10,11 +10,11 @@ import type {
   AgentRunnerContinuationPayload
 } from "../../../../../src/v11/shared/planWatchRunner/agentRunnerBridgeContract.js";
 import {
-  buildReasonixRunnerArgs,
-  createReasonixPlanWatchRunnerBackendAdapter,
-  reasonixPlanWatchRunnerBackendAdapter,
+  buildDshRunnerArgs,
+  createDshPlanWatchRunnerBackendAdapter,
+  dshPlanWatchRunnerBackendAdapter,
   validateContinuationPayload
-} from "../../../../../src/v11/infrastructure/executor/planWatch/reasonix/reasonixAgentRunnerBridge.js";
+} from "../../../../../src/v11/infrastructure/executor/planWatch/dsh/dshAgentRunnerBridge.js";
 
 const tempDirs: string[] = [];
 
@@ -58,30 +58,34 @@ function input(): AgentRunnerBridgeInput {
 
 function command(): AgentRunnerCommandIdentity {
   return {
-    command: "reasonix",
-    args: ["run", "--events-jsonl", "--dir", "/repo", "task"],
+    command: "dsh",
+    args: ["--profile", "headless", "--patch", "/tmp/patch.yml", "--json", "task"],
     cwd: "/repo",
     inputMode: "none",
     idleTimeoutMs: 5000,
-    envKeys: []
+    envKeys: ["DSH_PERMISSION_MODE", "DSH_TELEMETRY_DISABLED", "LMSTUDIO_API_KEY"]
   };
 }
 
 async function createArtifactDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "pairflow-reasonix-runner-"));
+  const dir = await mkdtemp(join(tmpdir(), "pairflow-dsh-runner-"));
   tempDirs.push(dir);
   return dir;
 }
 
-describe("buildReasonixRunnerArgs", () => {
-  it("uses headless run with JSONL events pinned to the repo in YOLO mode", () => {
-    const args = buildReasonixRunnerArgs({ payload: payload() });
-    expect(args[0]).toBe("run");
-    expect(args).toContain("--events-jsonl");
-    expect(args).toContain("--permission-mode");
-    expect(args).toContain("danger-full-access");
-    expect(args).toContain("--dir");
-    expect(args).toContain("/repo");
+describe("buildDshRunnerArgs", () => {
+  it("uses headless profile with Cordis patch and JSON output", () => {
+    const args = buildDshRunnerArgs({
+      payload: payload(),
+      patchFilePath: "/tmp/dsh-patch.yml"
+    });
+    expect(args.slice(0, 5)).toEqual([
+      "--profile",
+      "headless",
+      "--patch",
+      "/tmp/dsh-patch.yml",
+      "--json"
+    ]);
     expect(args.join(" ")).toContain("ExecutePairflowPlan");
     expect(args.join(" ")).toContain("settled_checkpoint|human_checkpoint|blocked");
   });
@@ -99,16 +103,17 @@ describe("validateContinuationPayload", () => {
   });
 });
 
-describe("reasonixPlanWatchRunnerBackendAdapter", () => {
-  it("prepares a reasonix run invocation with inputMode none", async () => {
-    const adapter = createReasonixPlanWatchRunnerBackendAdapter({
+describe("dshPlanWatchRunnerBackendAdapter", () => {
+  it("prepares a dsh headless invocation with inputMode none and patch file", async () => {
+    const artifactDir = await createArtifactDir();
+    const adapter = createDshPlanWatchRunnerBackendAdapter({
       prepareRunnerFiles: async () => ({
-        artifactDir: "/repo/.pairflow/runtime/plan-watch/agent-runner/artifacts",
+        artifactDir,
         artifactDirRef: ".pairflow/runtime/plan-watch/agent-runner/artifacts",
-        schemaFilePath: "/repo/.pairflow/runtime/plan-watch/agent-runner/artifacts/structured-output.schema.json",
-        metadataFilePath: "/repo/.pairflow/runtime/plan-watch/agent-runner/artifacts/metadata.json",
-        eventsFilePath: "/repo/.pairflow/runtime/plan-watch/agent-runner/artifacts/events.ndjson",
-        timelineFilePath: "/repo/.pairflow/runtime/plan-watch/agent-runner/artifacts/timeline.ndjson"
+        schemaFilePath: join(artifactDir, "structured-output.schema.json"),
+        metadataFilePath: join(artifactDir, "metadata.json"),
+        eventsFilePath: join(artifactDir, "events.ndjson"),
+        timelineFilePath: join(artifactDir, "timeline.ndjson")
       })
     });
     const prepared = await adapter.prepareInvocationConfig({
@@ -123,25 +128,26 @@ describe("reasonixPlanWatchRunnerBackendAdapter", () => {
     if (!prepared.ok) {
       return;
     }
-    expect(prepared.config.backend).toBe("reasonix");
-    expect(prepared.config.command).toBe("reasonix");
+    expect(prepared.config.backend).toBe("dsh");
+    expect(prepared.config.command).toBe("dsh");
     expect(prepared.config.inputMode).toBe("none");
     expect(prepared.config.cwd).toBe("/repo");
-    expect(prepared.config.args?.[0]).toBe("run");
-    expect(prepared.config.args).toContain("--events-jsonl");
-    expect(prepared.config.args).toContain("--permission-mode");
-    expect(prepared.config.args).toContain("danger-full-access");
+    expect(prepared.config.args?.[0]).toBe("--profile");
+    expect(prepared.config.args?.[1]).toBe("headless");
+    expect(prepared.config.args).toContain("--patch");
+    expect(prepared.config.args).toContain("--json");
+    expect(prepared.config.env?.DSH_PERMISSION_MODE).toBe("danger-full-access");
   });
 
-  it("classifies a settled checkpoint from stdout JSONL + final schema object", async () => {
+  it("classifies a settled checkpoint from stdout JSONL + final text event schema object", async () => {
     const artifactDir = await createArtifactDir();
-    const result = await reasonixPlanWatchRunnerBackendAdapter.classifyProcessResult({
+    const result = await dshPlanWatchRunnerBackendAdapter.classifyProcessResult({
       input: input(),
       processResult: {
         exitCode: 0,
         stdout: [
-          '{"type":"event","text":"running"}',
-          '{"status":"settled_checkpoint","reason_code":"PLAN_SETTLED","summary":"done","changed_artifacts":null,"route_ledger_summary":null}'
+          '{"type":"session","sessionId":"sess_01"}',
+          '{"type":"text","text":"{\\"status\\":\\"settled_checkpoint\\",\\"reason_code\\":\\"PLAN_SETTLED\\",\\"summary\\":\\"done\\",\\"changed_artifacts\\":null,\\"route_ledger_summary\\":null}"}'
         ].join("\n"),
         stderr: ""
       },
@@ -150,9 +156,9 @@ describe("reasonixPlanWatchRunnerBackendAdapter", () => {
       command: command(),
       payload: payload(),
       config: {
-        backend: "reasonix",
-        command: "reasonix",
-        args: ["run", "--events-jsonl", "--dir", "/repo", "task"],
+        backend: "dsh",
+        command: "dsh",
+        args: ["--profile", "headless", "--patch", "/tmp/patch.yml", "--json", "task"],
         cwd: "/repo",
         inputMode: "none",
         runnerArtifactFiles: {
@@ -169,16 +175,17 @@ describe("reasonixPlanWatchRunnerBackendAdapter", () => {
     expect(result.status).toBe("settled_checkpoint");
     expect(result.reasonCode).toBe("PLAN_SETTLED");
     expect(result.runnerSummary).toBe("done");
+    expect(result.dshSessionId).toBe("sess_01");
     expect(result.exitCode).toBe(0);
   });
 
   it("fails closed with AGENT_RUNNER_OUTPUT_INVALID when stdout lacks a schema object", async () => {
     const artifactDir = await createArtifactDir();
-    const result = await reasonixPlanWatchRunnerBackendAdapter.classifyProcessResult({
+    const result = await dshPlanWatchRunnerBackendAdapter.classifyProcessResult({
       input: input(),
       processResult: {
         exitCode: 0,
-        stdout: '{"type":"event","text":"no final envelope"}',
+        stdout: '{"type":"text","text":"no final envelope"}',
         stderr: ""
       },
       startedAt: "2026-05-01T10:00:00.000Z",
@@ -186,9 +193,9 @@ describe("reasonixPlanWatchRunnerBackendAdapter", () => {
       command: command(),
       payload: payload(),
       config: {
-        backend: "reasonix",
-        command: "reasonix",
-        args: ["run"],
+        backend: "dsh",
+        command: "dsh",
+        args: ["--profile", "headless"],
         cwd: "/repo",
         inputMode: "none",
         runnerArtifactFiles: {

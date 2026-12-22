@@ -27,7 +27,7 @@ function createRunningState(base: PersistedBubbleStateSnapshot): PersistedBubble
     ...base,
     state: "RUNNING",
     round: 0,
-    active_agent: "opencode",
+    active_agent: "dsh",
     active_role: "reviewer"
   };
 }

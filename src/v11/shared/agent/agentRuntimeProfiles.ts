@@ -39,31 +39,27 @@ export const startupPromptDeliveryModes: readonly StartupPromptDeliveryMode[] = 
 ];
 
 export type PostEmitInterruptionMode =
-  | "opencode_double_escape"
+  | "dsh_double_escape"
   | "none";
 
-/** The opencode TUI requires two Escape presses (with delay) to interrupt a
- * running turn after `pairflow agent emit`. reasonix does not need this
- * (single Esc cancels a running turn; the double-Esc-with-delay sequence is
- * not part of its hand-over contract). */
+/** The dsh pane driver accepts two Escape presses (with delay) to interrupt a
+ * running turn after `pairflow agent emit`. */
 export const postEmitInterruptionModes: readonly PostEmitInterruptionMode[] = [
-  "opencode_double_escape",
+  "dsh_double_escape",
   "none"
 ];
 
-export type TrustPromptHandlingMode = "opencode" | "none";
+export type TrustPromptHandlingMode = "dsh" | "none";
 
-/** opencode shows folder-trust / bypass-permissions prompts on first launch in
- * a directory; reasonix has no such prompt (its first-run setup is the
- * `reasonix setup` wizard, run before pairflow launches it). */
+/** Trust prompt handling mode for the pane bootstrap adapter. */
 export const trustPromptHandlingModes: readonly TrustPromptHandlingMode[] = [
-  "opencode",
+  "dsh",
   "none"
 ];
 
-export type AgentReadinessMode = "opencode" | "reasonix";
+export type AgentReadinessMode = "dsh";
 
-export type PlanWatchBackendName = "opencode" | "reasonix";
+export type PlanWatchBackendName = "dsh";
 
 export interface AgentRuntimeProfile {
   name: AgentName;
@@ -150,56 +146,29 @@ export interface AgentRuntimeProfile {
   startupPasteSettleMs?: number;
 }
 
-const OPENCODE_PANE_BUSY_PATTERNS: readonly RegExp[] = [
+const DSH_PANE_BUSY_PATTERNS: readonly RegExp[] = [
+  /\bdsh:\s*(?:reasoning|thinking)\b/i,
   /esc interrupt/i,
-  /\besc\b.*?\binterrupt\b/i
-];
-
-const REASONIX_PANE_BUSY_PATTERNS: readonly RegExp[] = [
-  /\b(?:working|checking|thinking|compacting|analyzing|[a-z]+ing)\s*[·•]\s*\d+/i,
+  /\besc\b.*?\binterrupt\b/i,
+  /\b(?:working|checking|thinking|compacting|analyzing|[a-z]+ing)\s*[·•]\s*(?:\d+|dsh\b)/i,
   /\b[a-z]+\s*[·•]\s*\d+s?\b/i,
   /[⠋-⠿]\s*(?:working|checking|thinking|analyzing|[a-z]+)/iu,
   /\b(?:esc|ctrl-c)\s+cancels?\b/i,
   /\b\d+\s+in\s+inbox\b/i,
-  /^[ \t]*⎿\s*[⠋-⠿]/im,
-  ...OPENCODE_PANE_BUSY_PATTERNS
+  /^[ \t]*⎿\s*[⠋-⠿]/im
 ];
 
 const profiles: Record<AgentName, AgentRuntimeProfile> = {
-  opencode: {
-    name: "opencode",
+  dsh: {
+    name: "dsh",
     startupPromptDelivery: "cli_arg",
     minimalPastedGuidance: true,
-    postEmitInterruption: "opencode_double_escape",
-    trustPromptHandling: "opencode",
-    paneBusyPatterns: OPENCODE_PANE_BUSY_PATTERNS,
-    readiness: "opencode",
-    planWatchBackend: "opencode",
+    postEmitInterruption: "dsh_double_escape",
+    trustPromptHandling: "dsh",
+    paneBusyPatterns: DSH_PANE_BUSY_PATTERNS,
+    readiness: "dsh",
+    planWatchBackend: "dsh",
     supportsConcurrentPanes: true
-  },
-  reasonix: {
-    name: "reasonix",
-    startupPromptDelivery: "none",
-    // reasonix's composer overflows on long pasted guidance; give it the same
-    // short kickoff opencode gets (bubble id + state + task path) and let it
-    // read the task artifact itself. Keystroke delivery is proven to work.
-    minimalPastedGuidance: true,
-    postEmitInterruption: "none",
-    trustPromptHandling: "none",
-    // reasonix reports progress via spinner, status verbs (working, checking, etc.),
-    // thinking duration, tool indicators, or cancel hints.
-    paneBusyPatterns: REASONIX_PANE_BUSY_PATTERNS,
-    readiness: "reasonix",
-    planWatchBackend: "reasonix",
-    supportsConcurrentPanes: true,
-    tmuxPasteChunkLengthChars: 200,
-    tmuxPasteChunkDelayMs: 250,
-    tmuxPasteSubmitDelayMs: 1500,
-    tmuxPasteSubmitPerChunk: false,
-    tmuxPasteViaBuffer: false,
-    // Collapse newlines so pasted messages stay single-line and Enter sends.
-    collapsePastedNewlines: true,
-    startupPasteSettleMs: 4000
   }
 };
 
@@ -227,7 +196,7 @@ export function resolvePaneBusyPatterns(
   agentName: AgentName | undefined
 ): readonly RegExp[] {
   if (agentName === undefined || !isAgentNameRegistered(agentName)) {
-    return REASONIX_PANE_BUSY_PATTERNS;
+    return DSH_PANE_BUSY_PATTERNS;
   }
   return getAgentRuntimeProfile(agentName).paneBusyPatterns;
 }

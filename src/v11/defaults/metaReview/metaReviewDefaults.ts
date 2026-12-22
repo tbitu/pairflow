@@ -1,7 +1,7 @@
 import {
   emitDeliveryNotificationAck,
   resolveDeliveryMessageRef
-} from "../../infrastructure/channel/tmux/tmuxDelivery.js";
+} from "../../infrastructure/channel/headless/headlessDelivery.js";
 import {
   runPassValidationCommand
 } from "../../infrastructure/executor/validation/passValidationCommandRunner.js";

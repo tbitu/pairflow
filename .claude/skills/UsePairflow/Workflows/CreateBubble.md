@@ -47,7 +47,7 @@ REMOTE_HOST: extracted from `--remote` argument (optional)
 - Default behavior: execute `create` and `start`.
 - Print-only behavior (`--print`): print commands but run nothing.
 - If the repo/project instructions require extra create-time flags for reliable remote starts (for example mandatory `--bootstrap-command`), include them. Do not silently drop repo-specific guardrails.
-- Never add `--attach` to `pairflow bubble start` unless the user explicitly asks to attach/switch into the bubble session right now.
+- Never add `--attach` to `pairflow bubble start` unless the user explicitly asks to attach/switch into the bubble session right now (headless supervisor daemon is default; monitor via `pairflow bubble logs <id> -f` or `pairflow bubble status --watch`).
 - Pre-flight before create/start:
   - Base repo worktree must be clean (`git status --short` empty).
   - No active merge/rebase/cherry-pick state.

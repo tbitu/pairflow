@@ -27,9 +27,9 @@ describe("repeatClean policy consistency", () => {
       const envelopeDraft = buildPassEnvelopeDraft({
         bubbleId: "b_repeat_clean_policy_01",
         handoff: {
-          senderAgent: "opencode",
+          senderAgent: "dsh",
           senderRole: "reviewer",
-          recipientAgent: "opencode",
+          recipientAgent: "dsh",
           recipientRole: "implementer",
           envelopeRound: 3
         },
@@ -49,8 +49,8 @@ describe("repeatClean policy consistency", () => {
       const lifecycleMetadata = buildPassLifecycleMetricMetadata({
         passIntent: "review",
         inferredIntent: false,
-        sender: "opencode",
-        recipient: "opencode",
+        sender: "dsh",
+        recipient: "dsh",
         recipientRole: "implementer",
         refsCount: 0,
         hasFindings: false,

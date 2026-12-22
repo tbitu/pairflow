@@ -101,12 +101,12 @@ async function switchFixtureToMetaReviewerAuthority(input: {
   bubbleId: string;
   statePath: string;
   startedAt?: string;
-  activeAgent?: "opencode" | null;
+  activeAgent?: "dsh" | null;
 }): Promise<void> {
   const loaded = await readStateSnapshot(input.statePath);
   const startedAt = input.startedAt ?? "2026-03-25T10:18:00.000Z";
   const activeAgent =
-    input.activeAgent === undefined ? "opencode" : input.activeAgent;
+    input.activeAgent === undefined ? "dsh" : input.activeAgent;
   const executionContext = buildMetaReviewExecutionContext({
     bubbleId: input.bubbleId,
     round: loaded.state.round,
@@ -185,13 +185,13 @@ function buildSyntheticAuthoritativeContext(input: {
   const repo = input.repo ?? "/repo";
   const worktreePath =
     input.worktreePath ?? `${repo}/.pairflow/worktrees/${input.bubbleId}`;
-  const metaReviewerAgent = input.metaReviewerAgent ?? "opencode";
+  const metaReviewerAgent = input.metaReviewerAgent ?? "dsh";
   const activeAgent =
     input.activeAgent === undefined
       ? input.expectedRole === "implementer"
-        ? "opencode"
+        ? "dsh"
         : input.expectedRole === "reviewer"
-          ? "opencode"
+          ? "dsh"
           : metaReviewerAgent
       : input.activeAgent;
 
@@ -214,8 +214,8 @@ function buildSyntheticAuthoritativeContext(input: {
       bubbleConfig: {
         id: input.bubbleId,
         agents: {
-          implementer: "opencode",
-          reviewer: "opencode",
+          implementer: "dsh",
+          reviewer: "dsh",
           meta_reviewer: metaReviewerAgent
         }
       }
@@ -552,7 +552,7 @@ describe("emitActorProtocol runtime", () => {
       expectedRole: "meta_reviewer",
       expectedRound: 2,
       fingerprint: "fp_actor_protocol_policy_meta_01",
-      activeAgent: "opencode",
+      activeAgent: "dsh",
       metaReviewerAgent: "review-gpt" as never
     });
     const plan = resolveActorRuntimeDispatchPlan({
@@ -567,7 +567,7 @@ describe("emitActorProtocol runtime", () => {
         authoritativeContext
       })
     ).toThrowErrorMatchingInlineSnapshot(
-      `[ActorEmitContextError: ACTOR_EMIT_CONTEXT_INVALID: canonical meta-reviewer authority requires the configured meta-reviewer agent when active_agent is present (active_agent=opencode, configured=review-gpt).]`
+      `[ActorEmitContextError: ACTOR_EMIT_CONTEXT_INVALID: canonical meta-reviewer authority requires the configured meta-reviewer agent when active_agent is present (active_agent=dsh, configured=review-gpt).]`
     );
   });
 
@@ -594,7 +594,7 @@ describe("emitActorProtocol runtime", () => {
       expectedRole: "meta_reviewer",
       expectedRound: 2,
       fingerprint: "fp_actor_protocol_policy_meta_opencode_01",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     });
     const plan = resolveActorRuntimeDispatchPlan({
       expectedRole: authoritativeContext.expected_role,
@@ -1160,7 +1160,7 @@ describe("emitActorProtocol _meta enrichment", () => {
       bubbleId: bubble.bubbleId,
       originatingRole: "implementer",
       repo: repoPath,
-      agentName: "opencode",
+      agentName: "dsh",
     });
   });
 });

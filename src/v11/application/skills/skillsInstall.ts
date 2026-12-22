@@ -22,7 +22,7 @@ interface ManagedPathPreflight {
   unsafe: boolean;
 }
 
-export const OTHER_AGENT_DIRS = [".claude", ".codex", ".copilot", ".gemini", ".reasonix"] as const;
+export const OTHER_AGENT_DIRS = [".claude", ".codex", ".copilot", ".dsh", ".gemini", ".reasonix"] as const;
 
 export function resolveAgentSkillsRoot(homeDir: string, agentDir: string): string {
   if (agentDir === ".gemini") {

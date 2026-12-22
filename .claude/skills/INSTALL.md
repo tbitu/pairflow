@@ -1,6 +1,6 @@
 ---
-description: Install or update Pairflow skills into global ~/.opencode/skills
-argument-hint: [--skills all|UsePairflow|CreatePairflowSpec|ExecutePairflowPlan[,<name>...]] [--target-dir .opencode|.reasonix] [--link-other] [--force] [--dry-run] [--json]
+description: Install or update Pairflow skills into global ~/.dsh/skills, ~/.opencode/skills, or other agent roots
+argument-hint: [--skills all|UsePairflow|CreatePairflowSpec|ExecutePairflowPlan[,<name>...]] [--target-dir .dsh|.opencode|.reasonix|.gemini] [--link-other] [--force] [--dry-run] [--json]
 allowed-tools: Bash
 ---
 
@@ -11,7 +11,7 @@ Install selected Pairflow skills from this repository or installed Pairflow pack
 Preferred CLI:
 
 ```bash
-pairflow skills install --skills all --target-dir .opencode
+pairflow skills install --skills all --target-dir .dsh --link-other --force
 ```
 
 Use this workflow document as the source-policy reference and fallback manual procedure. Global skill directories are derived targets only; never copy from installed global directories as source.
@@ -19,7 +19,7 @@ Use this workflow document as the source-policy reference and fallback manual pr
 ## Variables
 
 SKILLS_ARG: extracted from `--skills`, default `all`
-TARGET_DIR_NAME: extracted from `--target-dir`, default `.opencode`
+TARGET_DIR_NAME: extracted from `--target-dir`, default `.dsh`
 LINK_OTHER: extracted from `--link-other`, default `false`
 FORCE: extracted from `--force`, default `false`
 DRY_RUN: extracted from `--dry-run`, default `false`
@@ -33,23 +33,26 @@ SUPPORTED_SKILLS:
 
 - Resolve `SOURCE_ROOT` as the package-local or repo-local `.claude/skills/` directory containing the supported skill source directories.
 - Allowed target directory values:
-   1. `.opencode` (install destination `$HOME/.opencode/skills`)
-   2. `.reasonix` (install destination `$HOME/.reasonix/skills`, reasonix's skill root)
-- Agent skill discovery (this repo runs opencode and reasonix; there is no Claude/Codex agent):
+   1. `.dsh` (install destination `$HOME/.dsh/skills`, DeepSeek Harness skill root; CLI default)
+   2. `.opencode` (install destination `$HOME/.opencode/skills`)
+   3. `.reasonix` (install destination `$HOME/.reasonix/skills`, reasonix's skill root)
+   4. `.gemini` (install destination `$HOME/.gemini/skills`, Gemini / Antigravity CLI skill root)
+- Agent skill discovery:
+   - dsh reads project `.dsh/skills/<name>/SKILL.md` and global `~/.dsh/skills/<name>/SKILL.md`.
    - opencode reads project `.opencode/skills/<name>/SKILL.md`, global
      `~/.config/opencode/skills` (canonical) and `~/.opencode/skills`, and the
      external auto-load roots `~/.claude/skills` and `~/.agents/skills`.
    - reasonix reads project `.reasonix/skills`, global `~/.reasonix/skills`, and
      convention roots including `~/.agents/skills`.
-- **Availability is not usage.** Both agents surface only name + description and
+   - gemini reads `~/.gemini/skills` and `~/.gemini/config/skills`.
+- **Availability is not usage.** Agents surface only name + description and
   load the body on demand, so a missing/stale `description` silently disables a
-  skill. Verify with `opencode debug skill` (resolved list + source paths) and
-  `reasonix subagent list`.
-- In-repo, `.opencode/skills/**` is a thin pointer tree (relative symlinks to
+  skill.
+- In-repo, `.dsh/skills/**` and `.opencode/skills/**` are thin pointer trees (relative symlinks to
   `../../.claude/skills/<name>`); the installer follows those links and installs real content.
 - Install destination format:
   - `TARGET_ROOT="$HOME/<TARGET_DIR_NAME>/skills"`
-- `--link-other` also links the selected skills into every other agent directory listed by the installer (`.claude`, `.codex`, `.copilot`, `.gemini`, `.reasonix`), excluding the primary target directory itself. `.opencode` is not in that list, so it must be the primary target to be covered: `--target-dir .opencode --link-other` covers opencode (`~/.opencode/skills`) and reasonix (`~/.reasonix/skills`) in one command, whereas `--target-dir .reasonix --link-other` reaches opencode only through its external `~/.claude/skills` root.
+- `--link-other` also links the selected skills into every other agent directory listed by the installer (`.claude`, `.codex`, `.copilot`, `.dsh`, `.gemini`, `.reasonix`), excluding the primary target directory itself.
 - Never modify source files in the repo; copy one-way from `SOURCE_ROOT` to global target.
 - Use deletion-preserving sync semantics so deleted source files are removed from destination too.
 - Existing selected target skill directories may be refreshed.
@@ -60,9 +63,9 @@ SUPPORTED_SKILLS:
 1. Resolve defaults:
    ```bash
    SKILLS_ARG="${SKILLS_ARG:-all}"
-   TARGET_DIR_NAME="${TARGET_DIR_NAME:-.opencode}"
+   TARGET_DIR_NAME="${TARGET_DIR_NAME:-.dsh}"
    ```
-2. Validate `TARGET_DIR_NAME` is `.opencode` or `.reasonix` (the CLI rejects any other value).
+2. Validate `TARGET_DIR_NAME` is `.dsh`, `.opencode`, `.reasonix`, or `.gemini` (the CLI rejects any other value).
 3. Resolve `INSTALL_SKILLS`:
    - if `SKILLS_ARG=all`, use all supported skills
    - otherwise parse comma-separated values and validate each against `SUPPORTED_SKILLS`
@@ -85,16 +88,16 @@ SUPPORTED_SKILLS:
 
 ## Usage Examples
 
-1. Install all skills into `~/.opencode/skills` (default):
-   - `pairflow skills install --skills all --target-dir .opencode`
-2. Install only `CreatePairflowSpec` into `~/.opencode/skills`:
-   - `pairflow skills install --skills CreatePairflowSpec --target-dir .opencode`
-3. Install only `ExecutePairflowPlan` into `~/.opencode/skills`:
-   - `pairflow skills install --skills ExecutePairflowPlan --target-dir .opencode`
-4. Preview all default operations without writes:
+1. Install all skills into `~/.dsh/skills` (default):
+   - `pairflow skills install --skills all --target-dir .dsh`
+2. Install for all agents in one command:
+   - `pairflow skills install --skills all --target-dir .dsh --link-other --force`
+3. Install only `CreatePairflowSpec` into `~/.dsh/skills`:
+   - `pairflow skills install --skills CreatePairflowSpec --target-dir .dsh`
+4. Install only `ExecutePairflowPlan` into `~/.dsh/skills`:
+   - `pairflow skills install --skills ExecutePairflowPlan --target-dir .dsh`
+5. Preview all default operations without writes:
    - `pairflow skills install --dry-run --json`
-5. Install for both opencode and reasonix in one command:
-   - `pairflow skills install --skills all --target-dir .opencode --link-other`
 
 ## Report
 

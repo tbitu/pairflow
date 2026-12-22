@@ -20,9 +20,9 @@ describe("persistNormalPassPostAppend", () => {
         bubbleId: "b_123",
         handoff: {
           nextRound: 3,
-          senderAgent: "opencode",
+          senderAgent: "dsh",
           envelopeRound: 2,
-          recipientAgent: "opencode",
+          recipientAgent: "dsh",
           recipientRole: "implementer"
         },
         generatedAt: "2026-03-19T12:00:00.000Z",
@@ -78,9 +78,9 @@ describe("persistNormalPassPostAppend", () => {
         bubbleId: "b_123",
         handoff: {
           nextRound: 3,
-          senderAgent: "opencode",
+          senderAgent: "dsh",
           envelopeRound: 2,
-          recipientAgent: "opencode",
+          recipientAgent: "dsh",
           recipientRole: "implementer"
         },
         generatedAt: "2026-03-19T12:00:00.000Z",

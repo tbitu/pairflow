@@ -1,8 +1,8 @@
 import {
   emitDeliveryNotificationAck,
+  refreshReviewerContext,
   resolveDeliveryMessageRef
-} from "../../infrastructure/channel/tmux/tmuxDelivery.js";
-import { refreshReviewerContext } from "../../infrastructure/channel/tmux/reviewerContext.js";
+} from "../../infrastructure/channel/headless/headlessDelivery.js";
 import {
   readReviewerBriefArtifact,
   readReviewerFocusArtifact

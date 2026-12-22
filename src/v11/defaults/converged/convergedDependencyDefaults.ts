@@ -2,7 +2,7 @@ import { emitBubbleNotification } from "../../infrastructure/channel/notificatio
 import {
   emitDeliveryNotificationAck,
   resolveDeliveryMessageRef
-} from "../../infrastructure/channel/tmux/tmuxDelivery.js";
+} from "../../infrastructure/channel/headless/headlessDelivery.js";
 import { assessPairflowCommandPath } from "../../shared/command/pairflowCommandPathAssessment.js";
 import {
   readReviewVerificationArtifactStatus

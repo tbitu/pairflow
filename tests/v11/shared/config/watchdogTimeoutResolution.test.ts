@@ -7,7 +7,7 @@ describe("resolveWatchdogTimeoutMinutesForAgent", () => {
     expect(
       resolveWatchdogTimeoutMinutesForAgent(
         { watchdog_timeout_minutes: 30 },
-        "opencode"
+        "dsh"
       )
     ).toBe(30);
   });
@@ -17,9 +17,9 @@ describe("resolveWatchdogTimeoutMinutesForAgent", () => {
       resolveWatchdogTimeoutMinutesForAgent(
         {
           watchdog_timeout_minutes: 30,
-          watchdog_timeout_minutes_by_agent: { opencode: 120 }
+          watchdog_timeout_minutes_by_agent: {}
         },
-        "reasonix"
+        "dsh"
       )
     ).toBe(30);
   });
@@ -29,9 +29,9 @@ describe("resolveWatchdogTimeoutMinutesForAgent", () => {
       resolveWatchdogTimeoutMinutesForAgent(
         {
           watchdog_timeout_minutes: 30,
-          watchdog_timeout_minutes_by_agent: { opencode: 120, reasonix: 30 }
+          watchdog_timeout_minutes_by_agent: { dsh: 120 }
         },
-        "opencode"
+        "dsh"
       )
     ).toBe(120);
   });
@@ -41,7 +41,7 @@ describe("resolveWatchdogTimeoutMinutesForAgent", () => {
       resolveWatchdogTimeoutMinutesForAgent(
         {
           watchdog_timeout_minutes: 30,
-          watchdog_timeout_minutes_by_agent: { opencode: 120 }
+          watchdog_timeout_minutes_by_agent: { dsh: 120 }
         },
         null
       )

@@ -366,6 +366,9 @@ export function renderPlanWatchEventText(event: PlanWatchEvent): string {
         : []),
       ...(event.runnerResult.reasonixSessionId !== undefined
         ? [`reasonix_session=${event.runnerResult.reasonixSessionId}`]
+        : []),
+      ...(event.runnerResult.dshSessionId !== undefined
+        ? [`dsh_session=${event.runnerResult.dshSessionId}`]
         : [])
     ].join(" ");
   }

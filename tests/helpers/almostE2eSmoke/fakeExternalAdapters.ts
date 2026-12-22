@@ -117,6 +117,7 @@ function cloneProcessSpawnOptions(
   return {
     ...(options.cwd !== undefined ? { cwd: options.cwd } : {}),
     ...(options.env !== undefined ? { env: { ...options.env } } : {}),
+    ...(options.detached !== undefined ? { detached: options.detached } : {}),
     ...(options.stdio !== undefined
       ? {
           stdio: Array.isArray(options.stdio)

@@ -127,7 +127,7 @@ describe("metaReviewSubmitGuidance", () => {
       workspacePath: "/tmp/repo/.pairflow-worktrees/bubble_demo",
       taskArtifactPath: "/tmp/repo/.pairflow/bubbles/bubble_demo/artifacts/task.md",
       pairflowCommandProfile: "external",
-      agentName: "opencode"
+      agentName: "dsh"
     });
 
     // Phase 4 consolidation: Prompts are not built locally. Agents reconstruct from metadata.

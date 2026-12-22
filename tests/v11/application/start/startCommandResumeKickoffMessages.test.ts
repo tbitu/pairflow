@@ -4,7 +4,7 @@ import { resolveResumeKickoffMessages } from "../../../../src/v11/application/st
 import type { PersistedBubbleStateSnapshot } from "../../../../src/v11/domain/state/snapshot/persistedBubbleStateSnapshot.js";
 
 function createRunningMetaReviewerState(
-  activeAgent: "opencode" | "reasonix",
+  activeAgent: "dsh",
   activeRole: "implementer" | "reviewer" | "meta_reviewer" = "meta_reviewer"
 ): PersistedBubbleStateSnapshot {
   return {
@@ -30,16 +30,16 @@ function createBaseInput(state: PersistedBubbleStateSnapshot) {
     pairflowCommandProfile: "external" as const,
     state,
     transcriptSummary: "resume-summary: meta-review active",
-    implementerAgent: "opencode" as const,
-    reviewerAgent: "opencode" as const,
-    metaReviewerAgent: "opencode" as const
+    implementerAgent: "dsh" as const,
+    reviewerAgent: "dsh" as const,
+    metaReviewerAgent: "dsh" as const
   };
 }
 
 describe("startCommandResumeKickoffMessages", () => {
   it("sends the meta-reviewer kickoff only when RUNNING meta-review authority matches the configured agent", () => {
     const resolved = resolveResumeKickoffMessages(
-      createBaseInput(createRunningMetaReviewerState("opencode"))
+      createBaseInput(createRunningMetaReviewerState("dsh"))
     );
 
     expect(resolved.metaReviewerKickoffMessage).toContain(
@@ -62,29 +62,27 @@ describe("startCommandResumeKickoffMessages", () => {
     expect(resolved.kickoffDiagnostic).toContain("active_role=meta_reviewer,");
     expect(resolved.kickoffDiagnostic).toContain("active_agent=review-gpt.");
     expect(resolved.kickoffDiagnostic).toContain(
-      "configured_meta_reviewer=opencode."
+      "configured_meta_reviewer=dsh."
     );
   });
 
-  it("routes a reasonix meta-reviewer resume through the minimal kickoff (no long guidance)", () => {
+  it("routes a dsh meta-reviewer resume through the minimal kickoff (no long guidance)", () => {
     const resolved = resolveResumeKickoffMessages({
-      ...createBaseInput(createRunningMetaReviewerState("reasonix")),
-      metaReviewerAgent: "reasonix" as const
+      ...createBaseInput(createRunningMetaReviewerState("dsh")),
+      metaReviewerAgent: "dsh" as const
     });
 
     expect(resolved.metaReviewerKickoffMessage).toBeDefined();
-    // reasonix gets the short form (like opencode) to avoid overflow; it reads
-    // the task file / transcript for details.
     expect(resolved.metaReviewerKickoffMessage).toContain(
       "resume kickoff (meta-reviewer)"
     );
     expect(resolved.kickoffDiagnostic).toBeUndefined();
   });
 
-  it("routes a reasonix implementer resume through the minimal kickoff", () => {
+  it("routes a dsh implementer resume through the minimal kickoff", () => {
     const resolved = resolveResumeKickoffMessages({
-      ...createBaseInput(createRunningMetaReviewerState("reasonix", "implementer")),
-      implementerAgent: "reasonix" as const
+      ...createBaseInput(createRunningMetaReviewerState("dsh", "implementer")),
+      implementerAgent: "dsh" as const
     });
 
     expect(resolved.implementerKickoffMessage).toBeDefined();
@@ -99,8 +97,8 @@ describe("startCommandResumeKickoffMessages", () => {
 
   it("includes role instructions in resume kickoff when role artifact paths are provided", () => {
     const implementerResolved = resolveResumeKickoffMessages({
-      ...createBaseInput(createRunningMetaReviewerState("reasonix", "implementer")),
-      implementerAgent: "reasonix" as const,
+      ...createBaseInput(createRunningMetaReviewerState("dsh", "implementer")),
+      implementerAgent: "dsh" as const,
       roleImplementerArtifactPath: ".pairflow/bubbles/b1/artifacts/role-implementer.md"
     });
     expect(implementerResolved.implementerKickoffMessage).toContain(
@@ -108,8 +106,8 @@ describe("startCommandResumeKickoffMessages", () => {
     );
 
     const reviewerResolved = resolveResumeKickoffMessages({
-      ...createBaseInput(createRunningMetaReviewerState("reasonix", "reviewer")),
-      reviewerAgent: "reasonix" as const,
+      ...createBaseInput(createRunningMetaReviewerState("dsh", "reviewer")),
+      reviewerAgent: "dsh" as const,
       roleReviewerArtifactPath: ".pairflow/bubbles/b1/artifacts/role-reviewer.md"
     });
     expect(reviewerResolved.reviewerKickoffMessage).toContain(
@@ -117,8 +115,8 @@ describe("startCommandResumeKickoffMessages", () => {
     );
 
     const metaReviewerResolved = resolveResumeKickoffMessages({
-      ...createBaseInput(createRunningMetaReviewerState("reasonix")),
-      metaReviewerAgent: "reasonix" as const,
+      ...createBaseInput(createRunningMetaReviewerState("dsh")),
+      metaReviewerAgent: "dsh" as const,
       roleMetaReviewerArtifactPath: ".pairflow/bubbles/b1/artifacts/role-meta-reviewer.md"
     });
     expect(metaReviewerResolved.metaReviewerKickoffMessage).toContain(

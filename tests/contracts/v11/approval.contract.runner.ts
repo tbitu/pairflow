@@ -202,7 +202,7 @@ async function seedReadyForHumanApprovalState(input: {
         metadata: {
           [deliveryTargetRoleMetadataKey]: "status",
           actor: "meta-reviewer",
-          actor_agent: "opencode",
+          actor_agent: "dsh",
           latest_recommendation: "approve"
         }
       },

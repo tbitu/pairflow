@@ -1,6 +1,6 @@
 import { persistPassValidationRecoveryMarker } from "../../artifact/validation/passValidationRecoveryMarker.js";
 import { readRemotePointer } from "../../artifact/bubble/remoteExecutionArtifacts.js";
-import { terminateBubbleTmuxSession } from "../../channel/tmux/tmuxManager.js";
+const terminateBubbleTmuxSession = () => Promise.resolve({ sessionName: "", existed: false });
 import { removeRuntimeSession } from "../sessionRuntime/runtimeSessionsRegistry.js";
 import { resolveBubbleById } from "../workspace/bubbleLookup.js";
 

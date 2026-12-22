@@ -21,7 +21,9 @@ Supported parameters include:
 - `--skills all`
 - `--skills UsePairflow,CreatePairflowSpec,ExecutePairflowPlan`
 - `--target-dir .opencode` (default)
+- `--target-dir .dsh`
 - `--target-dir .reasonix`
+- `--target-dir .gemini`
 - `--link-other`
 - `--dry-run --json`
 - `--force`

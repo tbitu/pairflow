@@ -8,9 +8,9 @@ describe("buildPassEnvelopeDraft", () => {
     const draft = buildPassEnvelopeDraft({
       bubbleId: "b_123",
       handoff: {
-        senderAgent: "opencode",
+        senderAgent: "dsh",
         senderRole: "implementer",
-        recipientAgent: "opencode",
+        recipientAgent: "dsh",
         recipientRole: "reviewer",
         envelopeRound: 2
       },
@@ -32,8 +32,8 @@ describe("buildPassEnvelopeDraft", () => {
 
     expect(draft).toMatchObject({
       bubble_id: "b_123",
-      sender: "opencode",
-      recipient: "opencode",
+      sender: "dsh",
+      recipient: "dsh",
       type: "PASS",
       round: 2,
       refs: ["artifact://handoff.md"],
@@ -62,9 +62,9 @@ describe("buildPassEnvelopeDraft", () => {
     const draft = buildPassEnvelopeDraft({
       bubbleId: "b_123",
       handoff: {
-        senderAgent: "opencode",
+        senderAgent: "dsh",
         senderRole: "reviewer",
-        recipientAgent: "opencode",
+        recipientAgent: "dsh",
         recipientRole: "implementer",
         envelopeRound: 3
       },
@@ -94,9 +94,9 @@ describe("buildPassEnvelopeDraft", () => {
     const draft = buildPassEnvelopeDraft({
       bubbleId: "b_123",
       handoff: {
-        senderAgent: "opencode",
+        senderAgent: "dsh",
         senderRole: "reviewer",
-        recipientAgent: "opencode",
+        recipientAgent: "dsh",
         recipientRole: "implementer",
         envelopeRound: 4
       },

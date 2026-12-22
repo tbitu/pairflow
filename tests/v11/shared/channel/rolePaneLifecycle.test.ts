@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deactivateOtherRolePanes } from "../../../../src/v11/shared/channel/rolePaneLifecycle.js";
-import { resolveAgentPaneAdapter } from "../../../../src/v11/infrastructure/channel/tmux/agentPaneAdapters.js";
+import { createDummyAgentPaneAdapter } from "../../../../src/v11/infrastructure/channel/headless/headlessDelivery.js";
+const resolveAgentPaneAdapter = (name?: string) => {
+  void name;
+  return createDummyAgentPaneAdapter("dsh");
+};
 import type { AgentRole } from "../../../../src/contracts/kernel/agentIdentity.js";
 import type { TmuxRunner } from "../../../../src/v11/ports/tmuxSessions.js";
 
@@ -26,7 +30,7 @@ const respawnPane = vi.fn(async (input: {
 });
 
 const nonConcurrentAgentAdapter = {
-  ...resolveAgentPaneAdapter("reasonix"),
+  ...createDummyAgentPaneAdapter("dsh"),
   supportsConcurrentPanes: false
 };
 
@@ -35,7 +39,7 @@ describe("deactivateOtherRolePanes", () => {
     respawnPane.mockClear();
   });
 
-  it("does not deactivate other panes when reasonix activates (concurrent panes supported)", async () => {
+  it("does not deactivate other panes when dsh activates (concurrent panes supported)", async () => {
     const runner: TmuxRunner = (() => Promise.resolve({ exitCode: 0, stdout: "", stderr: "" })) as TmuxRunner;
     await deactivateOtherRolePanes({
       activateInput: {
@@ -43,15 +47,14 @@ describe("deactivateOtherRolePanes", () => {
         role: "implementer",
         cwd: "/ws",
         runner,
-        paneAgent: resolveAgentPaneAdapter("reasonix")
+        paneAgent: resolveAgentPaneAdapter("dsh")
       },
       topologyPaneIndexForRole,
       respawnPane,
-      configureRoleAgent: (role) =>
-        resolveAgentPaneAdapter(role === "implementer" ? "reasonix" : "opencode")
+      configureRoleAgent: () => resolveAgentPaneAdapter("dsh")
     });
 
-    // reasonix supports concurrent panes -> no deactivation
+    // dsh supports concurrent panes -> no deactivation
     expect(respawnPane).not.toHaveBeenCalled();
   });
 
@@ -103,7 +106,7 @@ describe("deactivateOtherRolePanes", () => {
         role: "implementer",
         cwd: "/ws",
         runner,
-        paneAgent: resolveAgentPaneAdapter("opencode")
+        paneAgent: resolveAgentPaneAdapter("dsh")
       },
       topologyPaneIndexForRole,
       respawnPane

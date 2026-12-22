@@ -84,7 +84,7 @@ describe("skills install command parsing", () => {
     expect(parsed.help).toBe(true);
     expect(getSkillsInstallHelpText()).toContain("pairflow skills install");
     expect(getSkillsInstallHelpText()).toContain("--skills all|UsePairflow");
-    expect(getSkillsInstallHelpText()).toContain("Default: .opencode");
+    expect(getSkillsInstallHelpText()).toContain("Default: .dsh");
   });
 
   it("parses selected skills, target dir, json, force, dry-run, and link-other", () => {
@@ -304,7 +304,7 @@ describe("skills install command execution", () => {
     await expect(readFile(join(homeDir, ".opencode", "skills", "UsePairflow", "SKILL.md"), "utf8")).resolves.toContain("UsePairflow");
 
     // Check other links
-    for (const dir of [".claude", ".codex", ".copilot", ".gemini", ".reasonix"]) {
+    for (const dir of [".claude", ".codex", ".copilot", ".dsh", ".gemini", ".reasonix"]) {
       const linkPath = dir === ".gemini"
         ? join(homeDir, ".gemini", "config", "skills", "UsePairflow")
         : join(homeDir, dir, "skills", "UsePairflow");
@@ -699,12 +699,12 @@ describe("skills install command execution", () => {
 
     expect(plan?.sourceRoot).toBe(linkedSourceRoot);
     const installed = await readFile(
-      join(homeDir, ".opencode", "skills", "UsePairflow", "SKILL.md"),
+      join(homeDir, ".dsh", "skills", "UsePairflow", "SKILL.md"),
       "utf8"
     );
     expect(installed).toBe("# UsePairflow\n");
     const installedStatus = await lstat(
-      join(homeDir, ".opencode", "skills", "UsePairflow")
+      join(homeDir, ".dsh", "skills", "UsePairflow")
     );
     expect(installedStatus.isDirectory()).toBe(true);
     expect(installedStatus.isSymbolicLink()).toBe(false);

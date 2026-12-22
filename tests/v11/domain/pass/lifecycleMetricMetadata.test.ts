@@ -7,8 +7,8 @@ describe("buildPassLifecycleMetricMetadata", () => {
     const metadata = buildPassLifecycleMetricMetadata({
       passIntent: "review",
       inferredIntent: true,
-      sender: "opencode",
-      recipient: "opencode",
+      sender: "dsh",
+      recipient: "dsh",
       recipientRole: "reviewer",
       refsCount: 2,
       hasFindings: true,
@@ -32,8 +32,8 @@ describe("buildPassLifecycleMetricMetadata", () => {
     expect(metadata).toMatchObject({
       pass_intent: "review",
       inferred_intent: true,
-      sender: "opencode",
-      recipient: "opencode",
+      sender: "dsh",
+      recipient: "dsh",
       recipient_role: "reviewer",
       refs_count: 2,
       has_findings: true,
@@ -59,7 +59,7 @@ describe("buildPassLifecycleMetricMetadata", () => {
     const metadata = buildPassLifecycleMetricMetadata({
       passIntent: "review",
       inferredIntent: false,
-      sender: "opencode",
+      sender: "dsh",
       recipient: "human",
       recipientRole: "human",
       refsCount: 0,
@@ -97,8 +97,8 @@ describe("buildPassLifecycleMetricMetadata", () => {
     const metadata = buildPassLifecycleMetricMetadata({
       passIntent: "review",
       inferredIntent: false,
-      sender: "opencode",
-      recipient: "opencode",
+      sender: "dsh",
+      recipient: "dsh",
       recipientRole: "meta_reviewer",
       refsCount: 1,
       hasFindings: false,
@@ -112,7 +112,7 @@ describe("buildPassLifecycleMetricMetadata", () => {
     });
 
     expect(metadata).toMatchObject({
-      recipient: "opencode",
+      recipient: "dsh",
       recipient_role: "meta_reviewer",
       refs_count: 1,
       has_findings: false,

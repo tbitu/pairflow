@@ -114,15 +114,6 @@ export async function runRemoteCloneInnerStart(input: {
     && input.context.resolved.bubbleConfig.ideation.task_pending === true
     && input.context.resolved.bubbleConfig.ideation.parse_warning === undefined;
 
-  const tmux = await import("../runtime/startCommandTmuxLaunch.js").then(({ launchFreshTmuxSession }) =>
-    launchFreshTmuxSession({
-      context: input.context,
-      deps: input.deps,
-      ideationPending,
-      launchWorkspacePath: remoteStartContext.workspaceRoot
-    })
-  );
-
   const written = await executeStartRunningMutation({
     statePath: input.context.resolved.bubblePaths.statePath,
     preparingState: preparingWritten.state,
@@ -141,7 +132,7 @@ export async function runRemoteCloneInnerStart(input: {
 
   return {
     written,
-    tmuxSessionName: tmux.sessionName,
+    tmuxSessionName: "",
     executionTarget: "remote",
     runtimeWorkspacePath: remoteStartContext.workspaceRoot
   };

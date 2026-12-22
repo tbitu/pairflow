@@ -42,6 +42,7 @@ describe("stopBubble", () => {
 
     let terminateCalled = false;
     let removeCalled = false;
+    let terminateSupervisorCalled = false;
     const result = await stopBubble(
       {
         bubbleId: bubble.bubbleId,
@@ -60,12 +61,17 @@ describe("stopBubble", () => {
         removeRuntimeSession: () => {
           removeCalled = true;
           return Promise.resolve(true);
+        },
+        terminateSupervisor: () => {
+          terminateSupervisorCalled = true;
+          return Promise.resolve(true);
         }
       }
     );
 
     expect(terminateCalled).toBe(true);
     expect(removeCalled).toBe(true);
+    expect(terminateSupervisorCalled).toBe(true);
     expect(result.state.state).toBe("CANCELLED");
     expect(result.state.active_agent).toBeNull();
     expect(result.state.active_role).toBeNull();

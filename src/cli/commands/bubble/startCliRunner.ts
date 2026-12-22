@@ -26,6 +26,7 @@ export interface BubbleStartCommandDependencies {
   resolveBubbleById?: typeof startCliDependencyDefaults.resolveBubbleById;
   registerRepoInRegistry?: typeof startCliDependencyDefaults.registerRepoInRegistry;
   processSpawn?: ProcessSpawnPort;
+  launchSupervisor?: ((bubbleId: string, worktreePath: string) => Promise<void>) | undefined;
   reportRegistryRegistrationWarning?:
     | ((message: string) => void)
     | undefined;
@@ -41,33 +42,6 @@ interface ResolvedBubbleStartDependencies {
 
 function isRemoteSshBubble(resolvedBubble: ResolvedBubbleById): boolean {
   return resolvedBubble.bubbleConfig.executor?.type === "ssh";
-}
-
-async function runTmuxAttach(
-  sessionName: string,
-  processSpawn: ProcessSpawnPort
-): Promise<void> {
-  const args =
-    process.env.TMUX !== undefined && process.env.TMUX.length > 0
-      ? ["switch-client", "-t", sessionName]
-      : ["attach-session", "-t", sessionName];
-  await new Promise<void>((resolvePromise, rejectPromise) => {
-    const child = processSpawn("tmux", args, {
-      stdio: "inherit"
-    });
-    child.on("error", rejectPromise);
-    child.on("close", (exitCode) => {
-      if ((exitCode ?? 1) !== 0) {
-        rejectPromise(
-          new Error(
-            `Failed to attach tmux session ${sessionName} (exit ${exitCode ?? 1}).`
-          )
-        );
-        return;
-      }
-      resolvePromise();
-    });
-  });
 }
 
 function resolveBubbleStartDependencies(
@@ -137,13 +111,19 @@ async function registerStartRepoBestEffort(input: {
   }
 }
 
-async function runStartAndAttachIfRequested(input: {
+import {
+  defaultLaunchSupervisor
+} from "../../../v11/defaults/supervisor/supervisorLaunchDefaults.js";
+
+export { defaultLaunchSupervisor };
+
+async function runStartAndLaunchSupervisor(input: {
   bubbleId: string;
   repoPathForStart: string;
   cwd: string;
-  attach: boolean;
   runStartBubble: typeof startBubble;
   processSpawn: ProcessSpawnPort;
+  launchSupervisor?: ((bubbleId: string, worktreePath: string) => Promise<void>) | undefined;
 }): Promise<StartBubbleResult> {
   const startInput = {
     bubbleId: input.bubbleId,
@@ -156,9 +136,18 @@ async function runStartAndAttachIfRequested(input: {
         processSpawn: input.processSpawn
       })
       : await input.runStartBubble(startInput);
-  if (input.attach) {
-    await runTmuxAttach(result.tmuxSessionName, input.processSpawn);
+
+  if (input.launchSupervisor !== undefined) {
+    await input.launchSupervisor(input.bubbleId, result.worktreePath);
+  } else if (process.env.NODE_ENV !== "test" && process.env.VITEST === undefined) {
+    await defaultLaunchSupervisor(
+      input.bubbleId,
+      result.worktreePath,
+      input.repoPathForStart,
+      input.processSpawn
+    );
   }
+
   return result;
 }
 
@@ -209,13 +198,15 @@ export async function runBubbleStartCommand(
       reportWarning: resolvedDependencies.reportWarning
     });
     const repoPathForStart = canonicalBubbleRepoPath ?? resolvedBubbleRepoPath;
-    return runStartAndAttachIfRequested({
+    return runStartAndLaunchSupervisor({
       bubbleId: options.id,
       repoPathForStart,
       cwd,
-      attach: options.attach,
       runStartBubble: resolvedDependencies.runStartBubble,
-      processSpawn: resolvedDependencies.processSpawn
+      processSpawn: resolvedDependencies.processSpawn,
+      ...(dependencies.launchSupervisor !== undefined
+        ? { launchSupervisor: dependencies.launchSupervisor }
+        : {})
     });
   } catch (error) {
     asStartBubbleError(error);

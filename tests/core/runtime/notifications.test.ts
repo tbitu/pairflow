@@ -22,9 +22,9 @@ function createConfig(overrides: Partial<BubbleConfig> = {}): BubbleConfig {
     severity_gate_round: 4,
     commit_requires_approval: true,
     agents: {
-      implementer: "opencode",
-      reviewer: "opencode",
-      meta_reviewer: "opencode"
+      implementer: "dsh",
+      reviewer: "dsh",
+      meta_reviewer: "dsh"
     },
     commands: {
       test: "pnpm test",

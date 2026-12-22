@@ -9,12 +9,12 @@ describe("askHumanFinalizationArtifacts", () => {
   it("builds ask-human lifecycle metric metadata", () => {
     expect(
       buildAskHumanLifecycleMetricMetadata({
-        sender: "opencode",
+        sender: "dsh",
         refs: ["artifact://a", "artifact://b"],
         question: "Need migration decision?"
       })
     ).toEqual({
-      sender: "opencode",
+      sender: "dsh",
       refs_count: 2,
       question_length: 24
     });

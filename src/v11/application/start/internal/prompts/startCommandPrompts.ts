@@ -45,11 +45,15 @@ export function buildStatusPaneCommand(
     "unset NO_COLOR",
     "prev_signature=''",
     "printf '\\033[2J\\033[H'",
+    "iteration=0",
     "while true; do",
     // Include seconds so relative runtime/watchdog fields do not appear frozen
     // between minute boundaries when the lifecycle state itself is unchanged.
     "  heartbeat_bucket=$(date -u '+%Y-%m-%dT%H:%M:%S' 2>/dev/null || printf '?')",
-    `  ${watchdogCommand}`,
+    "  iteration=$(( (iteration + 1) % 15 ))",
+    "  if [ \"$iteration\" -eq 1 ]; then",
+    `    ${watchdogCommand}`,
+    "  fi",
     `  status_json="$(${statusSignatureCommand} 2>&1)"`,
     "  status_json_exit=$?",
     "  next_signature=$(",

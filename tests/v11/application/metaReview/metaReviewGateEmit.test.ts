@@ -123,7 +123,7 @@ describe("metaReviewGate V11 defaults", () => {
       bubbleId: "b_meta_review_notify_v11_runner_default",
       round: 4,
       targetPane: "pf-b_meta_review_notify_v11_runner_default:0.3",
-      metaReviewerAgent: "opencode"
+      metaReviewerAgent: "dsh"
     }, {
       runtime
     });
@@ -431,7 +431,7 @@ describe("metaReviewGate V11 defaults", () => {
         ...bubble.config,
         agents: {
           ...bubble.config.agents,
-          meta_reviewer: "opencode"
+          meta_reviewer: "dsh"
         },
         role_mcp: {
           implementer: "disabled",
